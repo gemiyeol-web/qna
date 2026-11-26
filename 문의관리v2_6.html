@@ -1,0 +1,3787 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>잘넷 보이러 Q&A 상담 및 통합 관리 프로그램 v2.6</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --indigo: #0284c7;
+      --indigo-light: #f0f9ff;
+      --indigo-border: #bae6fd;
+      --danger: #e11d48;
+      --danger-light: #fff1f2;
+      --danger-border: #fecdd3;
+      --blue: #4f46e5;
+      --blue-light: #eef2ff;
+      --blue-border: #c7d2fe;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --amber-border: #fde68a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 18px 16px 42px;
+      line-height: 1.55;
+    }
+    .container { max-width: 1240px; margin: 0 auto; }
+
+    /* 상단 헤더 */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .header-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header h1 { font-size: 1.4rem; color: #0f172a; letter-spacing: -0.02em; }
+    .version-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 20px;
+    }
+    .shortcut-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+
+    /* 공통 버튼 스타일 */
+    .btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; }
+    .btn-lg { padding: 10px 16px; font-size: 0.9rem; border-radius: 10px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: var(--card); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-secondary { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary); }
+    .btn-secondary:hover { background: #dbeafe; }
+    .btn-indigo { background: var(--indigo-light); border-color: var(--indigo-border); color: var(--indigo); }
+    .btn-indigo:hover { background: #e0f2fe; }
+    .btn-blue { background: var(--blue-light); border-color: var(--blue-border); color: var(--blue); }
+    .btn-blue:hover { background: #e0e7ff; }
+    .btn-danger { background: var(--danger-light); border-color: var(--danger-border); color: var(--danger); }
+    .btn-danger:hover { background: #ffe4e6; }
+
+    /* 필터 초기화 조건부 버튼 */
+    .btn-reset-filter {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #94a3b8;
+      cursor: not-allowed;
+      opacity: 0.7;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn-reset-filter.active {
+      background: var(--danger-light);
+      border-color: var(--danger-border);
+      color: var(--danger);
+      cursor: pointer;
+      opacity: 1;
+      box-shadow: 0 1px 3px rgba(225, 29, 72, 0.12);
+    }
+    .btn-reset-filter.active:hover {
+      background: #ffe4e6;
+      border-color: var(--danger);
+    }
+
+    /* 즐겨찾기 필터 토글 버튼 */
+    .btn-fav-filter {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .btn-fav-filter:hover { background: var(--amber-light); border-color: var(--amber-border); color: var(--amber); }
+    .btn-fav-filter.active {
+      background: var(--amber-light);
+      border-color: var(--amber);
+      color: #b45309;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.14);
+    }
+
+    /* 별표(즐겨찾기) 아이콘 버튼 */
+    .fav-star-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 1.05rem;
+      line-height: 1;
+      color: #cbd5e1;
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: transform 0.12s, color 0.12s;
+      flex-shrink: 0;
+    }
+    .fav-star-btn:hover { transform: scale(1.18); color: #f59e0b; }
+    .fav-star-btn.active { color: #f59e0b; }
+
+    /* 검색어 형광펜 하이라이트 */
+    mark.search-highlight {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    /* 페이지 전환 네비게이션 탭 */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 11px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      padding: 8px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #475569;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .nav-tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.5); }
+    .nav-tab.active {
+      color: var(--primary);
+      background: var(--card);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .badge-count {
+      background: #cbd5e1;
+      color: #1e293b;
+      font-size: 0.74rem;
+      padding: 1px 7px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+    .nav-tab.active .badge-count {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* 검색 및 필터 컨트롤 바 */
+    .controls { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: var(--card);
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+    }
+    .product-filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .product-select {
+      padding: 6px 12px;
+      border: 1px solid var(--indigo-border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: var(--indigo-light);
+      color: var(--indigo);
+      outline: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+      height: 36px;
+    }
+    .product-select:focus {
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+    .sort-select {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #f8fafc;
+      color: #334155;
+      outline: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .sort-select:focus { border-color: var(--primary); }
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      align-items: center;
+    }
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 6px 86px 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.87rem;
+      outline: none;
+      background: #f8fafc;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .search-input:focus {
+      background: var(--card);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .search-clear-btn:hover {
+      background: var(--danger-light);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+    .search-clear-btn.visible { display: inline-flex; }
+
+    /* 해시태그 한 줄 꽉 채우기 바 */
+    .popular-tags-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+    }
+    .popular-tags-bar.visible { display: flex; }
+    .popular-tags-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      flex-wrap: nowrap;
+    }
+    .popular-tags-bar.expanded .popular-tags-left {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+    .popular-tags-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-right: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hashtag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 12px;
+      background: var(--blue-light);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hashtag-badge:hover, .hashtag-badge.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .tag-expand-btn {
+      padding: 2px 9px;
+      border-radius: 12px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .tag-expand-btn:hover { background: #e2e8f0; color: #0f172a; }
+
+    /* 카테고리 탭 바 */
+    .category-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .category-tabs { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .tab-btn {
+      padding: 4px 11px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      color: var(--muted);
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .tab-btn-manage {
+      padding: 4px 10px;
+      border: 1px dashed var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .tab-btn-manage:hover { background: #dbeafe; }
+
+    /* 1. 상담 뷰 (메인 보드) */
+    .qa-board { display: grid; grid-template-columns: 1fr 1.35fr; gap: 14px; }
+    @media (max-width: 768px) { .qa-board { grid-template-columns: 1fr; } }
+    .question-list {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      height: 590px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .q-item {
+      padding: 12px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      transition: all 0.15s ease;
+      font-size: 0.9rem;
+    }
+    .q-item:hover {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 6px rgba(15, 23, 42, 0.06);
+    }
+    .q-item.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary), 0 4px 10px rgba(37, 99, 235, 0.1);
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .q-badges-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .q-badges-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .q-badges-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .copy-count-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #64748b;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+    .q-badge, .q-product-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 96px;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1;
+      text-align: center;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .q-badge {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+    .q-item.selected .q-badge {
+      background: #ffffff;
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+    .q-text {
+      line-height: 1.45;
+      color: #1e293b;
+      word-break: keep-all;
+    }
+    .q-item.selected .q-text {
+      color: var(--primary);
+    }
+
+    /* 답변 창 */
+    .answer-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 420px;
+    }
+    .answer-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .answer-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .answer-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .answer-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .answer-category, .answer-product {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 106px;
+      height: 26px;
+      padding: 0 12px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1;
+      text-align: center;
+      border: 1px solid transparent;
+    }
+    .answer-category {
+      color: var(--primary);
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+    }
+    .answer-title { font-size: 1.12rem; color: #0f172a; }
+    .answer-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .answer-content { font-size: 0.94rem; color: #334155; white-space: pre-line; line-height: 1.75; }
+    .answer-footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .manage-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* 2. 질문 통합 관리 툴바 */
+    .manage-toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filter-select {
+      padding: 6px 11px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.84rem;
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+    }
+    .filter-select:focus { border-color: var(--primary); }
+
+    /* 관리 테이블 */
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .table-scroll { overflow-x: auto; max-height: 620px; overflow-y: auto; }
+    table.qa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      min-width: 860px;
+    }
+    table.qa-table thead th {
+      position: sticky;
+      top: 0;
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      z-index: 2;
+    }
+    table.qa-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+    table.qa-table tbody tr:hover { background: #f8fafc; }
+    table.qa-table tbody tr.editing-row { background: #eff6ff; }
+    table.qa-table td { padding: 11px 12px; vertical-align: top; }
+    .col-check { width: 42px; text-align: center !important; }
+    .col-no { width: 68px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .col-cat { width: 180px; }
+    .col-q { width: 25%; font-weight: 600; color: #0f172a; }
+    .col-a { color: #334155; white-space: pre-line; line-height: 1.55; }
+    .col-actions { width: 155px; text-align: right; white-space: nowrap; }
+
+    .inline-input, .inline-textarea {
+      width: 100%;
+      padding: 6px 9px;
+      border: 1px solid var(--primary-border);
+      border-radius: 6px;
+      font-size: 0.83rem;
+      font-family: inherit;
+      background: #fff;
+      outline: none;
+    }
+    .inline-input:focus, .inline-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+    .inline-textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+
+    /* 3. 설정 탭 */
+    .settings-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 4px;
+    }
+    @media (max-width: 920px) { .settings-menu-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .settings-menu-grid { grid-template-columns: 1fr; } }
+    .settings-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+      font-family: inherit;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .settings-tile:hover {
+      border-color: var(--primary);
+      background: #f8fafc;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px -4px rgba(37, 99, 235, 0.1);
+    }
+    .settings-tile.danger-tile:hover {
+      border-color: var(--danger);
+      background: var(--danger-light);
+      box-shadow: 0 8px 16px -4px rgba(225, 29, 72, 0.12);
+    }
+    .tile-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .tile-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .danger-tile .tile-icon {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+    .tile-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+    .tile-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .tile-arrow {
+      font-size: 1.1rem;
+      color: #94a3b8;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* 엑셀/백업 팝업 내부 드롭존 */
+    .dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 24px 16px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 14px;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .dropzone-title { font-weight: 700; font-size: 0.94rem; color: #0f172a; margin-bottom: 4px; }
+    .dropzone-sub { font-size: 0.8rem; color: var(--muted); }
+
+    /* 모달 창 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 600px;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-sm { max-width: 480px; }
+    .modal-lg { max-width: 720px; }
+    .modal h3 { font-size: 1.15rem; margin-bottom: 8px; color: #0f172a; }
+    .modal-desc {
+      font-size: 0.87rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      white-space: pre-line;
+      line-height: 1.55;
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 560px) { .form-row-2 { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .input-with-btn {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .input-with-btn .form-control {
+      flex: 1;
+      min-width: 0;
+    }
+    .input-with-btn .btn {
+      flex-shrink: 0;
+    }
+    .modal-copy-meta {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.84rem;
+      color: #334155;
+    }
+    .modal-copy-meta.visible {
+      display: flex;
+    }
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); }
+    textarea.form-control { min-height: 150px; resize: vertical; line-height: 1.6; }
+    .quick-model-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .quick-model-chip {
+      font-size: 0.73rem;
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: inherit;
+      transition: transform 0.1s;
+    }
+    .quick-model-chip:hover {
+      transform: scale(1.04);
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    /* 카테고리/제품 모달 내부 리스트 및 RGB 컬러 컨트롤 */
+    .cat-modal-list {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+    .cat-modal-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .cat-modal-item:last-child { border-bottom: none; }
+    .color-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .color-swatch-input {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      cursor: pointer;
+      background: #fff;
+    }
+    .rgb-text-input {
+      width: 145px;
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-family: monospace;
+      color: #1e293b;
+      outline: none;
+    }
+    .rgb-text-input:focus { border-color: var(--primary); }
+
+    /* 업로드 미리보기 리스트 */
+    .preview-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      background: #f8fafc;
+      padding: 10px;
+      margin-bottom: 14px;
+      font-size: 0.83rem;
+    }
+    .preview-item { padding: 8px; border-bottom: 1px solid var(--border); }
+    .preview-item:last-child { border-bottom: none; }
+    .preview-q { font-weight: 700; color: #0f172a; }
+    .preview-a { color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* 토스트 알림 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-title-wrap">
+      <h1>잘넷 보이러 Q&amp;A 상담 및 통합 관리 프로그램</h1>
+      <span class="version-badge">v2.6</span>
+    </div>
+    <div class="shortcut-hint">단축키: ESC(팝업 닫기·필터 초기화) · ↑↓(질문 이동) · Ctrl+Enter(답변 복사)</div>
+  </header>
+
+  <!-- 숨김 파일 업로드 인풋 -->
+  <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" onchange="handleJsonFileSelect(event)">
+  <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="handleExcelFileSelect(event)">
+
+  <!-- 상단 모드 전환 탭 -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tabBtnConsult" onclick="switchView('consult')">
+      💬 상담 빠른 조회·복사
+      <span class="badge-count" id="totalCountBadge1">0</span>
+    </button>
+    <button class="nav-tab" id="tabBtnManage" onclick="switchView('manage')">
+      🛠️ 질문 통합 관리
+      <span class="badge-count" id="totalCountBadge2">0</span>
+    </button>
+    <button class="nav-tab" id="tabBtnStorage" onclick="switchView('storage')">
+      ⚙️ 설정
+    </button>
+  </div>
+
+  <!-- [뷰 1] 상담 빠른 조회·복사 화면 -->
+  <section class="view-section active" id="viewConsult">
+    <div class="controls">
+      <div class="search-row">
+        <div class="product-filter-group">
+          <select id="consultProductSelect" class="product-select" onchange="setProductFilter(this.value)">
+            <option value="전체">📦 전체 제품 카테고리</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn-fav-filter" id="favOnlyBtn" onclick="toggleFavoriteOnlyFilter()" title="즐겨찾기한 질문만 모아보기">
+          ⭐ 즐겨찾기만
+        </button>
+
+        <select id="consultSortSelect" class="sort-select" onchange="setConsultSort(this.value)" title="정렬 기준 선택">
+          <option value="fav_default">⭐ 즐겨찾기 우선</option>
+          <option value="most_copied">🔥 자주 복사한 순</option>
+          <option value="recent">🕒 최신 등록순</option>
+        </select>
+
+        <div class="search-input-wrap">
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="질문, 답변, 제품 또는 #해시태그 검색 (재클릭 시 초기화)..."
+            onclick="handleSearchClick('consult')"
+            oninput="handleSearchInput('consult')"
+          >
+          <button type="button" class="search-clear-btn" id="clearSearchBtnConsult" onclick="clearSearch('consult')">
+            ✕ 지우기
+          </button>
+        </div>
+
+        <button type="button" class="btn-reset-filter" id="consultResetFilterBtn" onclick="resetConsultFilters()" disabled title="적용된 모든 필터와 검색어를 초기화합니다 (ESC)">
+          ↺ 필터 초기화
+        </button>
+      </div>
+
+      <!-- 인기 해시태그 한 줄 꽉 채우기 + 더보기 접기/펼치기 바 -->
+      <div class="popular-tags-bar" id="popularTagsBar"></div>
+
+      <!-- 문의 카테고리 탭 -->
+      <div class="category-bar">
+        <div class="category-tabs" id="categoryTabs"></div>
+      </div>
+    </div>
+
+    <div class="qa-board">
+      <div class="question-list" id="questionList"></div>
+      <div class="answer-box">
+        <div>
+          <div class="answer-header">
+            <div class="answer-meta-row">
+              <div class="answer-meta-left">
+                <span class="answer-product" id="ansProduct">공통</span>
+                <span class="answer-category" id="ansCategory">카테고리</span>
+              </div>
+              <div class="answer-meta-right">
+                <span class="copy-count-pill" id="ansCopyCount" style="display:none;">복사 0회</span>
+                <button type="button" class="fav-star-btn" id="ansFavBtn" onclick="toggleCurrentFavorite()" title="즐겨찾기 고정/해제" style="display:none;">☆</button>
+              </div>
+            </div>
+            <h2 class="answer-title" id="ansTitle">질문을 선택해 주세요</h2>
+            <div class="answer-tags" id="ansTags"></div>
+          </div>
+          <div class="answer-content" id="ansContent"></div>
+        </div>
+        <div class="answer-footer">
+          <div class="manage-btns">
+            <button class="btn btn-outline" onclick="openModal('add')">+ 새 질문 등록</button>
+            <button class="btn btn-outline" onclick="openModal('edit')">수정</button>
+            <button class="btn btn-danger" onclick="deleteCurrentQA()">삭제</button>
+          </div>
+          <button class="btn btn-primary" id="copyBtn" onclick="copyAnswer()">답변 복사하기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- [뷰 2] 질문 통합 관리 페이지 -->
+  <section class="view-section" id="viewManage">
+    <div class="manage-toolbar">
+      <div class="toolbar-left">
+        <select id="manageProductFilter" class="filter-select" onchange="onManageFilterChange()">
+          <option value="전체">전체 제품 카테고리</option>
+        </select>
+        <select id="manageCategoryFilter" class="filter-select" onchange="onManageFilterChange()">
+          <option value="전체">전체 문의 카테고리</option>
+        </select>
+        <div class="search-input-wrap" style="min-width: 240px;">
+          <input
+            type="text"
+            id="manageSearchInput"
+            class="search-input"
+            placeholder="질문·답변·제품·#태그 검색 (클릭 시 초기화)..."
+            onclick="handleSearchClick('manage')"
+            oninput="handleSearchInput('manage')"
+          >
+          <button type="button" class="search-clear-btn" id="clearSearchBtnManage" onclick="clearSearch('manage')">
+            ✕ 지우기
+          </button>
+        </div>
+        <button type="button" class="btn-reset-filter" id="manageResetFilterBtn" onclick="resetManageFilters()" disabled title="관리 탭 필터 초기화 (체크박스 선택 유지)">
+          ↺ 필터 초기화
+        </button>
+      </div>
+      <div class="toolbar-right">
+        <span style="font-size:0.84rem; color:var(--muted);" id="selectedCountLabel">선택 0개</span>
+        <button class="btn btn-indigo btn-sm" onclick="openBulkProductModal()">제품 카테고리 일괄 변경</button>
+        <button class="btn btn-outline btn-sm" onclick="openBulkCategoryModal()">문의 카테고리 일괄 변경</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteSelectedQAs()">선택 일괄 삭제</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('add')">+ 새 질문 추가</button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="qa-table">
+          <thead>
+            <tr>
+              <th class="col-check"><input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)"></th>
+              <th class="col-no">번호·고정</th>
+              <th class="col-cat">제품 / 문의 카테고리 / 태그</th>
+              <th class="col-q">질문 내용</th>
+              <th class="col-a">답변 내용</th>
+              <th class="col-actions">관리</th>
+            </tr>
+          </thead>
+          <tbody id="manageTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- [뷰 3] 설정 -->
+  <section class="view-section" id="viewStorage">
+    <div class="settings-menu-grid">
+      <button type="button" class="settings-tile" onclick="openProductManagerModal()">
+        <div class="tile-left">
+          <div class="tile-icon">📦</div>
+          <div>
+            <div class="tile-title">제품 카테고리 및 색상 관리</div>
+            <div class="tile-sub" id="tileSubProducts">현재 7개 제품 카테고리 설정됨</div>
+          </div>
+        </div>
+        <span class="tile-arrow">›</span>
+      </button>
+
+      <button type="button" class="settings-tile" onclick="openCategoryManagerModal()">
+        <div class="tile-left">
+          <div class="tile-icon">🏷️</div>
+          <div>
+            <div class="tile-title">문의 카테고리 관리</div>
+            <div class="tile-sub" id="tileSubCategories">현재 0개 문의 카테고리 설정됨</div>
+          </div>
+        </div>
+        <span class="tile-arrow">›</span>
+      </button>
+
+      <button type="button" class="settings-tile" onclick="openExcelManagerModal()">
+        <div class="tile-left">
+          <div class="tile-icon">📊</div>
+          <div>
+            <div class="tile-title">엑셀 업로드 · 다운로드</div>
+            <div class="tile-sub">엑셀 일괄 등록, 내려받기 및 양식</div>
+          </div>
+        </div>
+        <span class="tile-arrow">›</span>
+      </button>
+
+      <button type="button" class="settings-tile" onclick="openBackupManagerModal()">
+        <div class="tile-left">
+          <div class="tile-icon">💾</div>
+          <div>
+            <div class="tile-title">백업 저장 · 복원 (.json)</div>
+            <div class="tile-sub">전체 데이터 및 색상·즐겨찾기 백업</div>
+          </div>
+        </div>
+        <span class="tile-arrow">›</span>
+      </button>
+
+      <button type="button" class="settings-tile" onclick="openHtmlSaveModal()">
+        <div class="tile-left">
+          <div class="tile-icon">🌐</div>
+          <div>
+            <div class="tile-title">HTML 파일로 바로 저장</div>
+            <div class="tile-sub">현재 데이터가 내장된 프로그램 저장</div>
+          </div>
+        </div>
+        <span class="tile-arrow">›</span>
+      </button>
+
+      <button type="button" class="settings-tile danger-tile" onclick="resetDefaultData()">
+        <div class="tile-left">
+          <div class="tile-icon">🗑️</div>
+          <div>
+            <div class="tile-title">질문 데이터 초기화</div>
+            <div class="tile-sub">질문 비우기 (기본 제품 7종 유지)</div>
+          </div>
+        </div>
+        <span class="tile-arrow">›</span>
+      </button>
+    </div>
+  </section>
+</div>
+
+<!-- 질문 추가/수정 모달 -->
+<div class="modal-overlay" id="qaModal">
+  <div class="modal">
+    <h3 id="modalTitle">새 질문 등록</h3>
+    <div class="form-row-2">
+      <div class="form-group">
+        <label for="inputProduct">제품 카테고리 (선택·직접 입력)</label>
+        <div class="input-with-btn">
+          <input type="text" id="inputProduct" list="productOptions" class="form-control" placeholder="예: 전기요, 공통">
+          <button type="button" class="btn btn-indigo btn-sm" onclick="openProductManagerModal()">편집</button>
+        </div>
+        <datalist id="productOptions"></datalist>
+      </div>
+      <div class="form-group">
+        <label for="inputCategory">문의 카테고리 (선택·직접 입력)</label>
+        <div class="input-with-btn">
+          <input type="text" id="inputCategory" list="categoryOptions" class="form-control" placeholder="예: 조절기·AS·구매">
+          <button type="button" class="btn btn-outline btn-sm" onclick="openCategoryManagerModal()">편집</button>
+        </div>
+        <datalist id="categoryOptions"></datalist>
+      </div>
+    </div>
+    <div class="quick-model-chips" id="modalQuickModelChips" style="margin-top: -4px; margin-bottom: 12px;"></div>
+    <div class="form-group">
+      <label for="inputQuestion">질문 내용</label>
+      <input type="text" id="inputQuestion" class="form-control" placeholder="고객 질문을 입력하세요">
+    </div>
+    <div class="form-group">
+      <label for="inputTags">해시태그 (쉼표 또는 띄어쓰기로 구분 입력)</label>
+      <input type="text" id="inputTags" class="form-control" placeholder="예: 점멸, 에러, 세탁주의, 온도조절">
+    </div>
+    <div class="form-group">
+      <label for="inputAnswer">답변 내용</label>
+      <textarea id="inputAnswer" class="form-control" placeholder="상담 답변을 입력하세요"></textarea>
+    </div>
+    <div class="modal-copy-meta" id="modalCopyMeta">
+      <span>📋 현재 누적 복사 횟수: <strong id="modalCopyCountText">0회</strong></span>
+      <button type="button" class="btn btn-danger btn-sm" id="modalResetCopyBtn" onclick="resetEditingCopyCount()">↺ 복사 횟수 초기화</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" onclick="saveQA()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 제품 카테고리 및 고유 색상(RGB) 관리 전용 모달 -->
+<div class="modal-overlay" id="productManagerModal">
+  <div class="modal modal-lg">
+    <h3>📦 제품 카테고리 및 색상(RGB) 관리</h3>
+    <p class="modal-desc">새 제품 카테고리를 추가하면 서로 다른 색상이 자동 배정됩니다. 컬러 피커를 누르거나 <b>RGB(234, 88, 12)</b> 또는 <b>#EA580C</b> 형식으로 색상을 직접 입력할 수도 있습니다.</p>
+    <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center;">
+      <input
+        type="text"
+        id="modalNewProductInput"
+        class="form-control"
+        style="flex:1; min-width:180px;"
+        placeholder="새 제품 카테고리 이름 입력..."
+        onkeydown="if(event.key==='Enter'){ event.preventDefault(); addProductFromModal(); }"
+      >
+      <div class="color-picker-wrap">
+        <input type="color" id="modalNewProductPicker" class="color-swatch-input" value="#ea580c" oninput="syncNewProductColorFromPicker(this.value)" title="색상 선택">
+        <input type="text" id="modalNewProductRgb" class="rgb-text-input" placeholder="자동 색상 (또는 RGB 입력)" oninput="syncNewProductColorFromText(this.value)">
+        <button type="button" class="btn btn-outline btn-sm" onclick="assignRandomColorToNewProductInput()" title="자동 추천 색상 받기">🎲 자동색상</button>
+      </div>
+      <button class="btn btn-primary" onclick="addProductFromModal()">+ 추가</button>
+    </div>
+    <div class="cat-modal-list" id="productModalList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeProductManagerModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 문의 카테고리 추가/수정/삭제 전용 모달 -->
+<div class="modal-overlay" id="categoryManagerModal">
+  <div class="modal">
+    <h3>🏷️ 문의 카테고리 추가 · 수정 · 삭제</h3>
+    <p class="modal-desc">새 문의 카테고리를 추가하거나 기존 이름을 수정·삭제할 수 있습니다. 이름을 수정하면 소속된 질문들의 카테고리도 함께 변경됩니다.</p>
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <input
+        type="text"
+        id="modalNewCategoryInput"
+        class="form-control"
+        placeholder="추가할 새 문의 카테고리 이름 입력..."
+        onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCategoryFromModal(); }"
+      >
+      <button class="btn btn-primary" onclick="addCategoryFromModal()">+ 추가</button>
+    </div>
+    <div class="cat-modal-list" id="categoryModalList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeCategoryManagerModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 설정: 엑셀 일괄 업로드·다운로드 전용 모달 -->
+<div class="modal-overlay" id="excelManagerModal">
+  <div class="modal">
+    <h3>📊 엑셀(.xlsx, .xls, .csv) 업로드 · 다운로드</h3>
+    <p class="modal-desc">엑셀 파일의 열 이름이 <b>[제품 카테고리, 카테고리, 질문, 답변, 해시태그]</b>(생략 가능)로 되어 있으면 자동으로 인식하여 일괄 등록합니다.</p>
+    <div class="dropzone" id="excelDropzone" onclick="triggerFileInput('excelFileInput')">
+      <div class="dropzone-title">📊 엑셀 파일을 이곳에 끌어다 놓거나 클릭하여 업로드하세요</div>
+      <div class="dropzone-sub">업로드 시 미리보기 창에서 [기존 목록에 병합] 또는 [전체 덮어쓰기]를 선택할 수 있습니다.</div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="triggerFileInput('excelFileInput')">📊 엑셀 파일 선택 업로드</button>
+        <button class="btn btn-secondary" onclick="exportToExcel()">📥 현재 데이터 엑셀 다운로드</button>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="downloadExcelTemplate()">📄 업로드 양식 받기</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeExcelManagerModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 설정: 백업 저장·복원 전용 모달 -->
+<div class="modal-overlay" id="backupManagerModal">
+  <div class="modal modal-sm">
+    <h3>💾 백업 저장 및 복원 (.json)</h3>
+    <p class="modal-desc">현재 등록된 모든 질문·답변, 즐겨찾기, 복사 횟수, 제품 카테고리 및 고유 색상 설정을 JSON 백업 파일로 보관하거나 불러옵니다.</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+      <button class="btn btn-primary btn-lg" style="flex:1; justify-content:center;" onclick="exportData()">💾 백업 파일 저장</button>
+      <button class="btn btn-outline btn-lg" style="flex:1; justify-content:center;" onclick="triggerFileInput('importFileInput')">📂 백업 파일 불러오기</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeBackupManagerModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 설정: HTML 파일로 바로 저장 모달 -->
+<div class="modal-overlay" id="htmlSaveModal">
+  <div class="modal modal-sm">
+    <h3>🌐 현재 상태 HTML 파일로 바로 저장</h3>
+    <p class="modal-desc">현재까지 입력·수정한 질문 데이터와 즐겨찾기·색상 설정이 모두 내장된 단일 HTML 파일을 다운로드합니다. 다른 PC에서도 그대로 열 수 있습니다.</p>
+    <div style="margin-top:8px;">
+      <button class="btn btn-blue btn-lg" style="width:100%; justify-content:center;" onclick="closeHtmlSaveModal(); downloadSelfHtml();">🌐 HTML 파일 다운로드 실행</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeHtmlSaveModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 파일 불러오기 (엑셀 / 백업 공통) 미리보기 및 방식 선택 모달 -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal modal-lg">
+    <h3 id="importModalTitle">데이터 불러오기 확인</h3>
+    <p class="modal-desc" id="importModalDesc">선택한 파일의 데이터를 어떻게 반영할까요?</p>
+    <div class="preview-box" id="importPreviewBox"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeImportModal()">취소</button>
+      <button class="btn btn-secondary" onclick="applyImportedData('merge')">기존 목록에 합치기 (병합)</button>
+      <button class="btn btn-primary" onclick="applyImportedData('replace')">전체 덮어쓰기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 일괄 제품 카테고리 변경 모달 -->
+<div class="modal-overlay" id="bulkProductModal">
+  <div class="modal modal-sm">
+    <h3>선택 항목 제품 카테고리 일괄 변경</h3>
+    <p class="modal-desc" id="bulkProductDesc">선택한 질문들의 제품 카테고리를 한 번에 변경합니다.</p>
+    <div class="form-group">
+      <label for="bulkProductInput">변경할 제품 카테고리명</label>
+      <input type="text" id="bulkProductInput" list="productOptions" class="form-control" placeholder="예: 전기요, 전기담요, 공통">
+      <div class="quick-model-chips" id="bulkQuickModelChips"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeBulkProductModal()">취소</button>
+      <button class="btn btn-primary" onclick="applyBulkProduct()">변경 적용</button>
+    </div>
+  </div>
+</div>
+
+<!-- 일괄 카테고리 변경 모달 -->
+<div class="modal-overlay" id="bulkCategoryModal">
+  <div class="modal modal-sm">
+    <h3>선택 항목 카테고리 일괄 변경</h3>
+    <p class="modal-desc" id="bulkCategoryDesc">선택한 질문들의 카테고리를 한 번에 변경합니다.</p>
+    <div class="form-group">
+      <label for="bulkCategoryInput">변경할 카테고리명</label>
+      <input type="text" id="bulkCategoryInput" list="categoryOptions" class="form-control" placeholder="예: 조절기·AS·구매">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeBulkCategoryModal()">취소</button>
+      <button class="btn btn-primary" onclick="applyBulkCategory()">변경 적용</button>
+    </div>
+  </div>
+</div>
+
+<!-- 확인 모달 (삭제 / 초기화용) -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal modal-sm">
+    <h3 id="confirmModalTitle">확인</h3>
+    <p class="modal-desc" id="confirmModalDesc"></p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeConfirmModal()">취소</button>
+      <button class="btn btn-danger" id="confirmModalBtn" onclick="executeConfirmAction()">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 토스트 메시지 -->
+<div class="toast" id="toastMsg"></div>
+
+<script id="mainAppScript">
+  const STORAGE_KEY = "beurer_qa_dataset_v2_clean";
+  const CATEGORY_STORAGE_KEY = "beurer_qa_categories_v2_clean";
+  const PRODUCT_STORAGE_KEY = "beurer_qa_products_v23";
+  const PRODUCT_COLOR_STORAGE_KEY = "beurer_qa_product_colors_v25";
+  const LEGACY_PURGE_KEY = "beurer_qa_legacy_purged_v2";
+
+  const BASE_DEFAULT_PRODUCTS = ["전기요", "전기담요", "히팅패드", "풋워머", "메디컬", "가습기", "전동칫솔"];
+
+  const BASE_DEFAULT_PRODUCT_COLORS = {
+    "공통": "#475569",
+    "전기요": "#ea580c",
+    "전기담요": "#9333ea",
+    "히팅패드": "#e11d48",
+    "풋워머": "#d97706",
+    "메디컬": "#059669",
+    "가습기": "#0284c7",
+    "전동칫솔": "#4f46e5"
+  };
+
+  const AUTO_COLOR_PALETTE = [
+    "#ea580c", "#9333ea", "#e11d48", "#d97706", "#059669",
+    "#0284c7", "#4f46e5", "#0d9488", "#db2777", "#65a30d",
+    "#7c3aed", "#c026d3", "#2563eb", "#ca8a04", "#dc2626"
+  ];
+
+  /* DEFAULT_QA_DATA_START */
+  const defaultProducts = ["전기요", "전기담요", "히팅패드", "풋워머", "메디컬", "가습기", "전동칫솔"];
+  const defaultProductColors = {
+    "공통": "#475569",
+    "전기요": "#ea580c",
+    "전기담요": "#9333ea",
+    "히팅패드": "#e11d48",
+    "풋워머": "#d97706",
+    "메디컬": "#059669",
+    "가습기": "#0284c7",
+    "전동칫솔": "#4f46e5"
+  };
+  const defaultCategories = [];
+  const defaultQaData = [];
+  /* DEFAULT_QA_DATA_END */
+
+  const $ = id => document.getElementById(id);
+
+  // 색상 변환 유틸리티
+  function clampByte(n) {
+    return Math.max(0, Math.min(255, Math.round(Number(n) || 0)));
+  }
+
+  function rgbToHex(r, g, b) {
+    return "#" + [r, g, b].map(v => clampByte(v).toString(16).padStart(2, "0")).join("");
+  }
+
+  function hexToRgbObj(hex) {
+    const clean = String(hex || "").trim().replace(/^#/, "");
+    if (/^[0-9a-fA-F]{3}$/.test(clean)) {
+      const r = parseInt(clean[0] + clean[0], 16);
+      const g = parseInt(clean[1] + clean[1], 16);
+      const b = parseInt(clean[2] + clean[2], 16);
+      return { r, g, b };
+    }
+    if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return { r, g, b };
+    }
+    return null;
+  }
+
+  function parseColorStringToHex(raw) {
+    if (!raw) return null;
+    const str = String(raw).trim();
+    const hexMatch = hexToRgbObj(str);
+    if (hexMatch) return rgbToHex(hexMatch.r, hexMatch.g, hexMatch.b);
+    const nums = str.match(/\d+/g);
+    if (nums && nums.length >= 3) {
+      return rgbToHex(nums[0], nums[1], nums[2]);
+    }
+    return null;
+  }
+
+  function formatHexToRgbText(hex) {
+    const rgb = hexToRgbObj(hex) || { r: 71, g: 85, b: 105 };
+    return `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+  }
+
+  function pickNextAutoColor(existingColorMap) {
+    const usedHexes = new Set(Object.values(existingColorMap || {}).map(c => String(c).toLowerCase()));
+    for (const candidate of AUTO_COLOR_PALETTE) {
+      if (!usedHexes.has(candidate.toLowerCase())) return candidate;
+    }
+    const count = usedHexes.size;
+    const hue = (count * 137.508) % 360;
+    return hslToHex(hue, 72, 44);
+  }
+
+  function hslToHex(h, s, l) {
+    s /= 100;
+    l /= 100;
+    const k = n => (n + h / 30) % 12;
+    const a = s * Math.min(l, 1 - l);
+    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return rgbToHex(Math.round(255 * f(0)), Math.round(255 * f(8)), Math.round(255 * f(4)));
+  }
+
+  function getProductHexColor(prodName) {
+    const key = String(prodName || "").trim() || "공통";
+    if (productColorsData[key]) return productColorsData[key];
+    if (BASE_DEFAULT_PRODUCT_COLORS[key]) {
+      productColorsData[key] = BASE_DEFAULT_PRODUCT_COLORS[key];
+      return productColorsData[key];
+    }
+    const autoHex = pickNextAutoColor(productColorsData);
+    productColorsData[key] = autoHex;
+    return autoHex;
+  }
+
+  function getProductBadgeStyle(prodName, isSelectedRow = false) {
+    const hex = getProductHexColor(prodName);
+    const rgb = hexToRgbObj(hex) || { r: 71, g: 85, b: 105 };
+    if (isSelectedRow) {
+      return `background: rgb(${rgb.r}, ${rgb.g}, ${rgb.b}); color: #ffffff; border-color: rgb(${rgb.r}, ${rgb.g}, ${rgb.b});`;
+    }
+    return `background: rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.13); color: rgb(${rgb.r}, ${rgb.g}, ${rgb.b}); border-color: rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.34);`;
+  }
+
+  function parseTagsInput(raw) {
+    if (!raw) return [];
+    const tokens = (Array.isArray(raw) ? raw : [raw])
+      .flatMap(entry => String(entry || "").replace(/＃/g, "#").split(/[,#\s]+/));
+    const seen = new Set();
+    const result = [];
+    tokens.forEach(t => {
+      const clean = String(t || "").trim().replace(/^#+/, "").normalize("NFC");
+      if (clean && !seen.has(clean)) {
+        seen.add(clean);
+        result.push(clean);
+      }
+    });
+    return result;
+  }
+
+  function formatTagsString(tags) {
+    return parseTagsInput(tags).map(t => `#${t}`).join(" ");
+  }
+
+  function normalizeQaItem(item, fallbackId = 1) {
+    return {
+      ...item,
+      id: typeof item.id === "number" ? item.id : fallbackId,
+      product: String(item.product || "").trim() || "공통",
+      category: String(item.category || "").trim() || "기타",
+      question: String(item.question || "").trim(),
+      answer: String(item.answer || "").trim(),
+      tags: parseTagsInput(item.tags),
+      isFavorite: Boolean(item.isFavorite),
+      copyCount: Math.max(0, Number(item.copyCount) || 0)
+    };
+  }
+
+  (function purgeLegacyStorageOnce() {
+    try {
+      if (!localStorage.getItem(LEGACY_PURGE_KEY)) {
+        ["beurer_qa_dataset", "beurer_qa_dataset_v1", "beurer_qa_dataset_v2", "beurer_qa_categories_v2"]
+          .forEach(k => localStorage.removeItem(k));
+        localStorage.setItem(LEGACY_PURGE_KEY, "1");
+      }
+    } catch (e) {}
+  })();
+
+  function loadDataFromStorage() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          return parsed.map((item, idx) => normalizeQaItem(item, idx + 1));
+        }
+      }
+    } catch (e) {}
+    return defaultQaData.map((item, idx) => normalizeQaItem(item, idx + 1));
+  }
+
+  function loadCategoriesFromStorage(initialQaList) {
+    let baseCats = [...defaultCategories];
+    try {
+      const saved = localStorage.getItem(CATEGORY_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          baseCats = parsed.map(c => String(c || "").trim()).filter(Boolean);
+        }
+      }
+    } catch (e) {}
+    initialQaList.forEach(item => {
+      const c = String(item.category || "").trim();
+      if (c && !baseCats.includes(c)) baseCats.push(c);
+    });
+    return baseCats;
+  }
+
+  function loadProductsFromStorage(initialQaList) {
+    let baseProds = [...defaultProducts];
+    try {
+      const saved = localStorage.getItem(PRODUCT_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          baseProds = parsed.map(p => String(p || "").trim()).filter(Boolean);
+        }
+      }
+    } catch (e) {}
+    if (baseProds.length === 0) {
+      baseProds = [...BASE_DEFAULT_PRODUCTS];
+    }
+    initialQaList.forEach(item => {
+      const p = String(item.product || "").trim();
+      if (p && p !== "공통" && !baseProds.includes(p)) baseProds.push(p);
+    });
+    return baseProds;
+  }
+
+  function loadProductColorsFromStorage(productList) {
+    let colorMap = { ...BASE_DEFAULT_PRODUCT_COLORS, ...(typeof defaultProductColors === "object" ? defaultProductColors : {}) };
+    try {
+      const saved = localStorage.getItem(PRODUCT_COLOR_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") {
+          Object.entries(parsed).forEach(([k, v]) => {
+            const validHex = parseColorStringToHex(v);
+            if (validHex) colorMap[k] = validHex;
+          });
+        }
+      }
+    } catch (e) {}
+    if (!colorMap["공통"]) colorMap["공통"] = "#475569";
+    productList.forEach(p => {
+      if (!colorMap[p]) {
+        colorMap[p] = BASE_DEFAULT_PRODUCT_COLORS[p] || pickNextAutoColor(colorMap);
+      }
+    });
+    return colorMap;
+  }
+
+  let qaData = loadDataFromStorage();
+  let categoriesData = loadCategoriesFromStorage(qaData);
+  let productsData = loadProductsFromStorage(qaData);
+  let productColorsData = loadProductColorsFromStorage(productsData);
+  let activeView = "consult";
+  let currentCategory = "전체";
+  let currentProduct = "전체";
+  let filterFavoriteOnly = false;
+  let consultSortMode = "fav_default";
+  let isTagsExpanded = false;
+  let selectedId = qaData.length > 0 ? qaData[0].id : null;
+  let modalMode = "add";
+  let editingTargetId = null;
+  let inlineEditingId = null;
+  let editingCategoryName = null;
+  let editingProductName = null;
+  let selectedIds = new Set();
+  let pendingImportData = null;
+  let pendingImportCategories = null;
+  let pendingImportProducts = null;
+  let pendingImportProductColors = null;
+  let pendingConfirmCallback = null;
+  let toastTimer = null;
+  let copyBtnTimer = null;
+
+  const categoryTabsEl = $("categoryTabs");
+  const questionListEl = $("questionList");
+  const searchInputEl = $("searchInput");
+  const manageSearchInputEl = $("manageSearchInput");
+  const modalEl = $("qaModal");
+  const productManagerModalEl = $("productManagerModal");
+  const categoryManagerModalEl = $("categoryManagerModal");
+  const excelManagerModalEl = $("excelManagerModal");
+  const backupManagerModalEl = $("backupManagerModal");
+  const htmlSaveModalEl = $("htmlSaveModal");
+  const importModalEl = $("importModal");
+  const bulkProductModalEl = $("bulkProductModal");
+  const bulkCategoryModalEl = $("bulkCategoryModal");
+  const confirmModalEl = $("confirmModal");
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function escapeRegExp(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  // 검색어 형광펜 하이라이트 HTML 생성 (XSS 안전, #태그 제외 일반 키워드 다중 하이라이트)
+  function highlightText(text, rawKeyword) {
+    const safeText = escapeHtml(text);
+    const normalized = String(rawKeyword || "").replace(/＃/g, "#").replace(/#\s+/g, "#").trim();
+    if (!normalized) return safeText;
+    const plainKeywords = normalized
+      .split(/[\s,]+/)
+      .map(t => t.trim())
+      .filter(t => t && !t.startsWith("#"));
+    if (plainKeywords.length === 0) return safeText;
+    try {
+      const pattern = plainKeywords.map(escapeRegExp).join("|");
+      const regex = new RegExp(`(${pattern})`, "gi");
+      return safeText.replace(regex, `<mark class="search-highlight">$1</mark>`);
+    } catch (e) {
+      return safeText;
+    }
+  }
+
+  function getTodayString() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  }
+
+  function downloadBlob(content, mimeType, fileName) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function triggerFileInput(inputId) {
+    const el = $(inputId);
+    if (el) {
+      el.value = "";
+      el.click();
+    }
+  }
+
+  function showToast(message) {
+    const toast = $("toastMsg");
+    toast.textContent = message;
+    toast.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+
+  function saveToStorage() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(qaData));
+      localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(categoriesData));
+      localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(productsData));
+      localStorage.setItem(PRODUCT_COLOR_STORAGE_KEY, JSON.stringify(productColorsData));
+    } catch (e) {}
+    updateBadges();
+  }
+
+  function refreshAllViews() {
+    saveToStorage();
+    renderProductsUI();
+    renderCategories();
+    renderPopularTags();
+    syncSelectedConsultQuestion();
+    renderManageTable();
+    updateFilterResetButtons();
+  }
+
+  function ensureCategoryExists(catName) {
+    const trimmed = String(catName || "").trim();
+    if (trimmed && !categoriesData.includes(trimmed)) {
+      categoriesData.push(trimmed);
+    }
+  }
+
+  function ensureProductExists(prodName, customColorHex = null) {
+    const trimmed = String(prodName || "").trim();
+    if (!trimmed || trimmed === "전체") return;
+    if (trimmed !== "공통" && !productsData.includes(trimmed)) {
+      productsData.push(trimmed);
+    }
+    if (customColorHex && parseColorStringToHex(customColorHex)) {
+      productColorsData[trimmed] = parseColorStringToHex(customColorHex);
+    } else if (!productColorsData[trimmed]) {
+      productColorsData[trimmed] = BASE_DEFAULT_PRODUCT_COLORS[trimmed] || pickNextAutoColor(productColorsData);
+    }
+  }
+
+  function updateBadges() {
+    $("totalCountBadge1").textContent = qaData.length;
+    $("totalCountBadge2").textContent = qaData.length;
+    if ($("tileSubProducts")) {
+      $("tileSubProducts").textContent = `현재 ${productsData.length}개 제품 카테고리 (색상 자동·RGB 지정)`;
+    }
+    if ($("tileSubCategories")) {
+      $("tileSubCategories").textContent = `현재 ${categoriesData.length}개 문의 카테고리 설정됨`;
+    }
+  }
+
+  function switchView(viewName) {
+    activeView = viewName;
+    const views = ["consult", "manage", "storage"];
+    views.forEach(v => {
+      const cap = v.charAt(0).toUpperCase() + v.slice(1);
+      $(`tabBtn${cap}`).classList.toggle("active", v === viewName);
+      $(`view${cap}`).classList.toggle("active", v === viewName);
+    });
+
+    if (viewName === "manage") {
+      renderProductsUI();
+      renderCategories();
+      renderManageTable();
+    } else if (viewName === "consult") {
+      renderProductsUI();
+      renderCategories();
+      renderPopularTags();
+      syncSelectedConsultQuestion();
+    } else if (viewName === "storage") {
+      updateBadges();
+    }
+    updateFilterResetButtons();
+  }
+
+  // [v2.6] 필터 활성화 여부 판별 및 초기화 버튼 상태 동기화
+  function hasActiveConsultFilter() {
+    return (
+      currentProduct !== "전체" ||
+      currentCategory !== "전체" ||
+      filterFavoriteOnly ||
+      searchInputEl.value.trim() !== ""
+    );
+  }
+
+  function hasActiveManageFilter() {
+    const prodVal = $("manageProductFilter")?.value || "전체";
+    const catVal = $("manageCategoryFilter")?.value || "전체";
+    const kw = (manageSearchInputEl?.value || "").trim();
+    return prodVal !== "전체" || catVal !== "전체" || kw !== "";
+  }
+
+  function updateFilterResetButtons() {
+    const consultBtn = $("consultResetFilterBtn");
+    if (consultBtn) {
+      const active = hasActiveConsultFilter();
+      consultBtn.classList.toggle("active", active);
+      consultBtn.disabled = !active;
+    }
+    const manageBtn = $("manageResetFilterBtn");
+    if (manageBtn) {
+      const active = hasActiveManageFilter();
+      manageBtn.classList.toggle("active", active);
+      manageBtn.disabled = !active;
+    }
+  }
+
+  function onManageFilterChange() {
+    renderManageTable();
+    updateFilterResetButtons();
+  }
+
+  // [v2.6] 상담 탭 필터 일괄 초기화 + 검색창 자동 포커스
+  function resetConsultFilters(silent = false) {
+    const wasActive = hasActiveConsultFilter();
+    currentProduct = "전체";
+    currentCategory = "전체";
+    filterFavoriteOnly = false;
+    searchInputEl.value = "";
+    $("clearSearchBtnConsult")?.classList.remove("visible");
+    $("favOnlyBtn")?.classList.remove("active");
+
+    renderProductsUI();
+    renderCategories();
+    renderPopularTags();
+    syncSelectedConsultQuestion();
+    updateFilterResetButtons();
+
+    searchInputEl.focus();
+    if (!silent && wasActive) {
+      showToast("모든 필터와 검색어가 초기화되었습니다.");
+    }
+  }
+
+  // [v2.6] 관리 탭 필터 일괄 초기화 (기존 체크박스 선택은 유지)
+  function resetManageFilters(silent = false) {
+    const wasActive = hasActiveManageFilter();
+    if ($("manageProductFilter")) $("manageProductFilter").value = "전체";
+    if ($("manageCategoryFilter")) $("manageCategoryFilter").value = "전체";
+    if (manageSearchInputEl) manageSearchInputEl.value = "";
+    $("clearSearchBtnManage")?.classList.remove("visible");
+
+    renderManageTable();
+    updateFilterResetButtons();
+    manageSearchInputEl?.focus();
+
+    if (!silent && wasActive) {
+      showToast("관리 페이지 필터가 초기화되었습니다.");
+    }
+  }
+
+  // [v2.6] 검색 결과 0건일 때 전체 제품·카테고리에서 현재 검색어 다시 검색
+  function searchInAllFilters() {
+    currentProduct = "전체";
+    currentCategory = "전체";
+    filterFavoriteOnly = false;
+    $("favOnlyBtn")?.classList.remove("active");
+
+    renderProductsUI();
+    renderCategories();
+    renderPopularTags();
+    syncSelectedConsultQuestion();
+    updateFilterResetButtons();
+    showToast("전체 제품·카테고리 범위로 검색을 확장했습니다.");
+  }
+
+  // [v2.6] 즐겨찾기 토글 및 정렬 제어
+  function toggleFavorite(id, event) {
+    if (event) event.stopPropagation();
+    const idx = qaData.findIndex(q => q.id === id);
+    if (idx === -1) return;
+    qaData[idx].isFavorite = !qaData[idx].isFavorite;
+    saveToStorage();
+    syncSelectedConsultQuestion();
+    renderManageTable();
+    showToast(qaData[idx].isFavorite ? "⭐ 즐겨찾기에 고정되었습니다." : "즐겨찾기가 해제되었습니다.");
+  }
+
+  function toggleCurrentFavorite() {
+    if (!selectedId) return;
+    toggleFavorite(selectedId);
+  }
+
+  function toggleFavoriteOnlyFilter() {
+    filterFavoriteOnly = !filterFavoriteOnly;
+    $("favOnlyBtn")?.classList.toggle("active", filterFavoriteOnly);
+    syncSelectedConsultQuestion();
+    updateFilterResetButtons();
+  }
+
+  function setConsultSort(mode) {
+    consultSortMode = mode || "fav_default";
+    renderQuestions();
+  }
+
+  // 인기 해시태그 집계
+  function getTagCountMap() {
+    const map = {};
+    qaData.forEach(item => {
+      const itemProd = item.product || "공통";
+      const matchProd = currentProduct === "전체" || itemProd === currentProduct;
+      const matchCat = currentCategory === "전체" || item.category === currentCategory;
+      if (!matchProd || !matchCat) return;
+      (item.tags || []).forEach(tag => {
+        map[tag] = (map[tag] || 0) + 1;
+      });
+    });
+    return map;
+  }
+
+  function toggleTagsExpand() {
+    isTagsExpanded = !isTagsExpanded;
+    renderPopularTags();
+  }
+
+  function renderPopularTags() {
+    const barEl = $("popularTagsBar");
+    if (!barEl) return;
+    const tagMap = getTagCountMap();
+    const sortedTags = Object.entries(tagMap).sort((a, b) => b[1] - a[1]);
+
+    if (sortedTags.length === 0) {
+      barEl.classList.remove("visible", "expanded");
+      barEl.innerHTML = "";
+      return;
+    }
+
+    const activeTagQueries = new Set(
+      searchInputEl.value
+        .replace(/＃/g, "#")
+        .replace(/#\s+/g, "#")
+        .trim()
+        .split(/[\s,]+/)
+        .filter(t => t.startsWith("#"))
+        .map(t => t.replace(/^#+/, "").toLowerCase().normalize("NFC"))
+        .filter(Boolean)
+    );
+
+    barEl.classList.add("visible");
+    barEl.classList.toggle("expanded", isTagsExpanded);
+
+    barEl.innerHTML = `
+      <div class="popular-tags-left" id="popularTagsLeft">
+        <span class="popular-tags-label">#인기태그</span>
+        ${sortedTags.map(([tag, count]) => {
+          const isActive = activeTagQueries.has(tag.toLowerCase().normalize("NFC"));
+          return `
+            <button type="button" class="hashtag-badge ${isActive ? 'active' : ''}" data-tag="${escapeHtml(tag)}" onclick="filterByTag(this.dataset.tag, 'consult')">
+              #${escapeHtml(tag)} <span style="opacity:0.75;font-weight:500;">(${count})</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+      <button type="button" class="tag-expand-btn" id="tagExpandBtn" onclick="toggleTagsExpand()" style="display:none;"></button>
+    `;
+
+    requestAnimationFrame(adjustSingleLinePopularTags);
+  }
+
+  function adjustSingleLinePopularTags() {
+    const barEl = $("popularTagsBar");
+    const leftEl = $("popularTagsLeft");
+    const btnEl = $("tagExpandBtn");
+    if (!barEl || !leftEl || !btnEl || !barEl.classList.contains("visible")) return;
+
+    const badges = Array.from(leftEl.querySelectorAll(".hashtag-badge"));
+    badges.forEach(b => { b.style.display = "inline-flex"; });
+
+    if (isTagsExpanded) {
+      btnEl.style.display = "inline-flex";
+      btnEl.textContent = "▲ 접기";
+      return;
+    }
+
+    if (leftEl.scrollWidth <= leftEl.clientWidth) {
+      btnEl.style.display = "none";
+      return;
+    }
+
+    btnEl.style.display = "inline-flex";
+    btnEl.textContent = "+ 더보기";
+
+    let hiddenCount = 0;
+    for (let i = badges.length - 1; i >= 1; i--) {
+      if (leftEl.scrollWidth > leftEl.clientWidth) {
+        badges[i].style.display = "none";
+        hiddenCount++;
+        btnEl.textContent = `+ 더보기 (${hiddenCount})`;
+      } else {
+        break;
+      }
+    }
+  }
+
+  window.addEventListener("resize", () => {
+    if (!isTagsExpanded) adjustSingleLinePopularTags();
+  });
+
+  function filterByTag(tag, mode = "consult") {
+    const cleanTag = String(tag || "").replace(/＃/g, "#").trim().replace(/^#+/, "");
+    if (!cleanTag) return;
+    const ctx = getSearchContext(mode);
+    const targetVal = `#${cleanTag}`;
+
+    if (ctx.input.value.trim().toLowerCase() === targetVal.toLowerCase()) {
+      ctx.input.value = "";
+      ctx.clearBtn?.classList.remove("visible");
+    } else {
+      ctx.input.value = targetVal;
+      ctx.clearBtn?.classList.add("visible");
+    }
+    if (mode === "consult") {
+      renderPopularTags();
+      syncSelectedConsultQuestion();
+    } else {
+      ctx.renderFn();
+    }
+    updateFilterResetButtons();
+  }
+
+  function getSearchContext(mode) {
+    const isConsult = mode === "consult";
+    return {
+      input: isConsult ? searchInputEl : manageSearchInputEl,
+      clearBtn: $(isConsult ? "clearSearchBtnConsult" : "clearSearchBtnManage"),
+      renderFn: isConsult ? syncSelectedConsultQuestion : renderManageTable,
+      toastText: isConsult ? "기존 검색어가 초기화되었습니다." : "관리 검색어가 초기화되었습니다."
+    };
+  }
+
+  function handleSearchClick(mode) {
+    const ctx = getSearchContext(mode);
+    if (ctx.input.value.trim() !== "") {
+      ctx.input.value = "";
+      ctx.clearBtn?.classList.remove("visible");
+      ctx.renderFn();
+      if (mode === "consult") renderPopularTags();
+      updateFilterResetButtons();
+      showToast(ctx.toastText);
+    }
+  }
+
+  function handleSearchInput(mode) {
+    const ctx = getSearchContext(mode);
+    ctx.clearBtn?.classList.toggle("visible", ctx.input.value.length > 0);
+    ctx.renderFn();
+    if (mode === "consult") renderPopularTags();
+    updateFilterResetButtons();
+  }
+
+  function clearSearch(mode) {
+    const ctx = getSearchContext(mode);
+    ctx.input.value = "";
+    ctx.clearBtn?.classList.remove("visible");
+    ctx.renderFn();
+    if (mode === "consult") renderPopularTags();
+    updateFilterResetButtons();
+    ctx.input.focus();
+  }
+
+  function matchesKeywordOrTag(item, rawKeyword, includeCategory = false) {
+    if (!rawKeyword) return true;
+    const normalized = String(rawKeyword)
+      .replace(/＃/g, "#")
+      .replace(/#\s+/g, "#")
+      .trim()
+      .toLowerCase()
+      .normalize("NFC");
+    if (!normalized) return true;
+
+    const tokens = normalized.split(/[\s,]+/).filter(Boolean);
+    if (tokens.length === 0) return true;
+
+    const tags = parseTagsInput(item.tags).map(t => t.toLowerCase().normalize("NFC"));
+    const qText = String(item.question || "").toLowerCase().normalize("NFC");
+    const aText = String(item.answer || "").toLowerCase().normalize("NFC");
+    const pText = String(item.product || "공통").toLowerCase().normalize("NFC");
+    const cText = String(item.category || "").toLowerCase().normalize("NFC");
+
+    return tokens.every(token => {
+      if (token.startsWith("#")) {
+        const tagQuery = token.replace(/^#+/, "");
+        if (!tagQuery) return tags.length > 0;
+        return tags.some(t => t.includes(tagQuery));
+      }
+      return (
+        qText.includes(token) ||
+        aText.includes(token) ||
+        pText.includes(token) ||
+        tags.some(t => t.includes(token)) ||
+        (includeCategory && cText.includes(token))
+      );
+    });
+  }
+
+  // 제품 카테고리 집계 및 UI 렌더링
+  function getProductCountMap() {
+    const map = { "공통": 0 };
+    qaData.forEach(item => {
+      const p = String(item.product || "").trim() || "공통";
+      if (p !== "공통" && !productsData.includes(p)) {
+        productsData.push(p);
+        ensureProductExists(p);
+      }
+      map[p] = (map[p] || 0) + 1;
+    });
+    return map;
+  }
+
+  function renderProductsUI() {
+    const prodCountMap = getProductCountMap();
+    const allProductChoices = ["전체", "공통", ...productsData];
+    if (!allProductChoices.includes(currentProduct)) currentProduct = "전체";
+
+    const consultSelect = $("consultProductSelect");
+    if (consultSelect) {
+      consultSelect.innerHTML = [
+        `<option value="전체">📦 전체 제품 카테고리 (${qaData.length})</option>`,
+        `<option value="공통">공통·전제품 (${prodCountMap["공통"] || 0})</option>`,
+        ...productsData.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)} (${prodCountMap[p] || 0})</option>`)
+      ].join("");
+      consultSelect.value = currentProduct;
+      if (currentProduct !== "전체") {
+        consultSelect.setAttribute("style", getProductBadgeStyle(currentProduct, false));
+      } else {
+        consultSelect.removeAttribute("style");
+      }
+    }
+
+    const manageSelect = $("manageProductFilter");
+    if (manageSelect) {
+      const prevVal = manageSelect.value || "전체";
+      manageSelect.innerHTML = [
+        `<option value="전체">전체 제품 카테고리</option>`,
+        `<option value="공통">공통·전제품 (${prodCountMap["공통"] || 0})</option>`,
+        ...productsData.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)} (${prodCountMap[p] || 0})</option>`)
+      ].join("");
+      manageSelect.value = allProductChoices.includes(prevVal) ? prevVal : "전체";
+    }
+
+    const prodDatalist = $("productOptions");
+    if (prodDatalist) {
+      prodDatalist.innerHTML = ["공통", ...productsData].map(p => `<option value="${escapeHtml(p)}"></option>`).join("");
+    }
+
+    const quickChipsHtml = ["공통", ...productsData].map(p =>
+      `<button type="button" class="quick-model-chip" style="${getProductBadgeStyle(p, false)}" data-prod="${escapeHtml(p)}" onclick="selectQuickModelInModal(this.dataset.prod)">${escapeHtml(p)}</button>`
+    ).join("");
+    if ($("modalQuickModelChips")) $("modalQuickModelChips").innerHTML = quickChipsHtml;
+
+    const bulkChipsHtml = ["공통", ...productsData].map(p =>
+      `<button type="button" class="quick-model-chip" style="${getProductBadgeStyle(p, false)}" data-prod="${escapeHtml(p)}" onclick="document.getElementById('bulkProductInput').value = this.dataset.prod">${escapeHtml(p)}</button>`
+    ).join("");
+    if ($("bulkQuickModelChips")) $("bulkQuickModelChips").innerHTML = bulkChipsHtml;
+
+    updateBadges();
+  }
+
+  function selectQuickModelInModal(prodName) {
+    const input = $("inputProduct");
+    if (input) input.value = prodName;
+  }
+
+  function setProductFilter(prodName) {
+    currentProduct = prodName || "전체";
+    renderProductsUI();
+    renderCategories();
+    renderPopularTags();
+    syncSelectedConsultQuestion();
+    updateFilterResetButtons();
+  }
+
+  // 새 제품 추가 시 색상 동기화 및 자동 추천
+  function syncNewProductColorFromPicker(hexVal) {
+    const rgbInput = $("modalNewProductRgb");
+    if (rgbInput) rgbInput.value = formatHexToRgbText(hexVal);
+  }
+
+  function syncNewProductColorFromText(textVal) {
+    const parsedHex = parseColorStringToHex(textVal);
+    const picker = $("modalNewProductPicker");
+    if (parsedHex && picker) picker.value = parsedHex;
+  }
+
+  function assignRandomColorToNewProductInput() {
+    const randomHex = AUTO_COLOR_PALETTE[Math.floor(Math.random() * AUTO_COLOR_PALETTE.length)];
+    const picker = $("modalNewProductPicker");
+    const rgbInput = $("modalNewProductRgb");
+    if (picker) picker.value = randomHex;
+    if (rgbInput) rgbInput.value = formatHexToRgbText(randomHex);
+  }
+
+  function prepareNextAutoColorInModal() {
+    const nextHex = pickNextAutoColor(productColorsData);
+    const picker = $("modalNewProductPicker");
+    const rgbInput = $("modalNewProductRgb");
+    if (picker) picker.value = nextHex;
+    if (rgbInput) rgbInput.value = formatHexToRgbText(nextHex);
+  }
+
+  // 제품 카테고리 추가·수정·삭제·색상 변경 로직
+  function addProductByName(rawName, rawColorInput = "") {
+    const name = String(rawName || "").trim();
+    if (!name) {
+      showToast("추가할 제품 카테고리 이름을 입력해 주세요.");
+      return false;
+    }
+    if (name === "전체" || name === "공통") {
+      showToast(`'${name}'은(는) 기본 구분값이므로 별도 추가할 필요가 없습니다.`);
+      return false;
+    }
+    if (productsData.includes(name)) {
+      showToast("이미 등록되어 있는 제품 카테고리입니다.");
+      return false;
+    }
+    const chosenHex = parseColorStringToHex(rawColorInput) || pickNextAutoColor(productColorsData);
+    productsData.push(name);
+    productColorsData[name] = chosenHex;
+    saveToStorage();
+    renderProductsUI();
+    renderProductModalList();
+    prepareNextAutoColorInModal();
+    showToast(`'${name}' 제품 카테고리와 색상이 추가되었습니다.`);
+    return true;
+  }
+
+  function addProductFromModal() {
+    const input = $("modalNewProductInput");
+    const rgbInput = $("modalNewProductRgb");
+    const picker = $("modalNewProductPicker");
+    const colorVal = (rgbInput && rgbInput.value.trim()) ? rgbInput.value.trim() : (picker ? picker.value : "");
+    if (input && addProductByName(input.value, colorVal)) {
+      input.value = "";
+      input.focus();
+    }
+  }
+
+  function openProductManagerModal(focusProd = null) {
+    editingProductName = focusProd || null;
+    const input = $("modalNewProductInput");
+    if (input) input.value = "";
+    prepareNextAutoColorInModal();
+    renderProductModalList();
+    productManagerModalEl.classList.add("open");
+    if (focusProd) {
+      $("prodEditInputActive")?.focus();
+    } else {
+      input?.focus();
+    }
+  }
+
+  function closeProductManagerModal() {
+    editingProductName = null;
+    productManagerModalEl.classList.remove("open");
+  }
+
+  function updateProductColorDirect(prodName, rawColorStr) {
+    const hex = parseColorStringToHex(rawColorStr);
+    if (!hex) {
+      showToast("올바른 RGB 값(예: 234, 88, 12) 또는 #HEX 코드를 입력해 주세요.");
+      renderProductModalList();
+      return;
+    }
+    if (getProductHexColor(prodName).toLowerCase() === hex.toLowerCase()) {
+      return;
+    }
+    productColorsData[prodName] = hex;
+    refreshAllViews();
+    renderProductModalList();
+    showToast(`'${prodName}' 색상이 ${formatHexToRgbText(hex)}로 변경되었습니다.`);
+  }
+
+  function randomizeSingleProductColor(prodName) {
+    const currentHex = getProductHexColor(prodName);
+    const candidates = AUTO_COLOR_PALETTE.filter(c => c.toLowerCase() !== currentHex.toLowerCase());
+    const nextHex = candidates[Math.floor(Math.random() * candidates.length)] || pickNextAutoColor(productColorsData);
+    productColorsData[prodName] = nextHex;
+    refreshAllViews();
+    renderProductModalList();
+    showToast(`'${prodName}'에 새로운 색상이 자동 배정되었습니다.`);
+  }
+
+  function startEditProductInModal(prodName) {
+    editingProductName = prodName;
+    renderProductModalList();
+    $("prodEditInputActive")?.focus();
+  }
+
+  function cancelEditProductInModal() {
+    editingProductName = null;
+    renderProductModalList();
+  }
+
+  function saveEditProductInModal(oldName) {
+    const editInput = $("prodEditInputActive");
+    if (!editInput) return;
+    const newName = editInput.value.trim();
+    if (!newName) {
+      showToast("변경할 제품 카테고리 이름을 입력해 주세요.");
+      return;
+    }
+    if (newName === "전체" || newName === "공통") {
+      showToast(`'${newName}'은(는) 제품 카테고리 이름으로 사용할 수 없습니다.`);
+      return;
+    }
+    if (newName !== oldName && productsData.includes(newName)) {
+      showToast("이미 존재하는 제품 카테고리 이름입니다.");
+      return;
+    }
+
+    const idx = productsData.indexOf(oldName);
+    if (idx !== -1) productsData[idx] = newName;
+
+    if (productColorsData[oldName]) {
+      productColorsData[newName] = productColorsData[oldName];
+      if (oldName !== newName) delete productColorsData[oldName];
+    }
+
+    let updatedQCount = 0;
+    qaData = qaData.map(item => {
+      if ((item.product || "공통") === oldName) {
+        updatedQCount++;
+        return { ...item, product: newName };
+      }
+      return item;
+    });
+
+    if (currentProduct === oldName) currentProduct = newName;
+    editingProductName = null;
+    refreshAllViews();
+    renderProductModalList();
+    showToast(`제품 카테고리가 '${newName}'(으)로 수정되었습니다. (질문 ${updatedQCount}건 자동 반영)`);
+  }
+
+  function deleteProduct(prodName) {
+    const affectedCount = qaData.filter(q => (q.product || "공통") === prodName).length;
+    const msg = affectedCount > 0
+      ? `'${prodName}' 제품 카테고리를 삭제하시겠습니까?\n해당 제품 카테고리로 지정된 질문 ${affectedCount}건은 삭제되지 않고 '공통'으로 안전하게 이동됩니다.`
+      : `'${prodName}' 제품 카테고리를 목록에서 삭제하시겠습니까?`;
+
+    openConfirmModal("제품 카테고리 삭제", msg, "삭제하기", () => {
+      productsData = productsData.filter(p => p !== prodName);
+      if (affectedCount > 0) {
+        qaData = qaData.map(item => (item.product || "공통") === prodName ? { ...item, product: "공통" } : item);
+      }
+      if (currentProduct === prodName) currentProduct = "전체";
+      refreshAllViews();
+      renderProductModalList();
+      showToast(`'${prodName}' 제품 카테고리가 삭제되었습니다.`);
+    });
+  }
+
+  function renderProductModalList() {
+    const listEl = $("productModalList");
+    if (!listEl) return;
+    const countMap = getProductCountMap();
+    const allItems = ["공통", ...productsData];
+
+    listEl.innerHTML = allItems.map(prod => {
+      const count = countMap[prod] || 0;
+      const hex = getProductHexColor(prod);
+      const rgbText = formatHexToRgbText(hex);
+      const isCommon = prod === "공통";
+
+      if (editingProductName === prod && !isCommon) {
+        return `
+          <div class="cat-modal-item" style="background: var(--primary-light);">
+            <input
+              type="text"
+              id="prodEditInputActive"
+              class="inline-input"
+              style="flex:1; min-width:160px;"
+              value="${escapeHtml(prod)}"
+              data-old="${escapeHtml(prod)}"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveEditProductInModal(this.dataset.old); }"
+            >
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-primary btn-sm" data-old="${escapeHtml(prod)}" onclick="saveEditProductInModal(this.dataset.old)">저장</button>
+              <button class="btn btn-outline btn-sm" onclick="cancelEditProductInModal()">취소</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="cat-modal-item">
+          <div style="display:flex; align-items:center; gap:8px; min-width:150px;">
+            <span class="q-product-badge" style="${getProductBadgeStyle(prod, false)} font-size:0.8rem; padding:3px 10px;">${escapeHtml(prod)}</span>
+            <span style="font-size:0.76rem; color:var(--muted); font-weight:600;">${count}건</span>
+          </div>
+          <div class="color-picker-wrap">
+            <input
+              type="color"
+              class="color-swatch-input"
+              value="${escapeHtml(hex)}"
+              data-prod="${escapeHtml(prod)}"
+              onchange="updateProductColorDirect(this.dataset.prod, this.value)"
+              title="클릭하여 색상 선택"
+            >
+            <input
+              type="text"
+              class="rgb-text-input"
+              value="${escapeHtml(rgbText)}"
+              data-prod="${escapeHtml(prod)}"
+              placeholder="rgb(234, 88, 12)"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); updateProductColorDirect(this.dataset.prod, this.value); }"
+              onblur="updateProductColorDirect(this.dataset.prod, this.value)"
+              title="RGB(r, g, b) 또는 #HEX 직접 입력 후 엔터"
+            >
+            <button type="button" class="btn btn-outline btn-sm" data-prod="${escapeHtml(prod)}" onclick="randomizeSingleProductColor(this.dataset.prod)" title="다른 색상 자동 배정">🎲</button>
+            ${!isCommon ? `
+              <button class="btn btn-outline btn-sm" data-prod="${escapeHtml(prod)}" onclick="startEditProductInModal(this.dataset.prod)">이름 수정</button>
+              <button class="btn btn-danger btn-sm" data-prod="${escapeHtml(prod)}" onclick="deleteProduct(this.dataset.prod)">삭제</button>
+            ` : `<span style="font-size:0.75rem; color:var(--muted); padding:0 4px;">기본 분류</span>`}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // 설정 탭 모달 열기/닫기 제어
+  function openExcelManagerModal() { excelManagerModalEl.classList.add("open"); }
+  function closeExcelManagerModal() { excelManagerModalEl.classList.remove("open"); }
+  function openBackupManagerModal() { backupManagerModalEl.classList.add("open"); }
+  function closeBackupManagerModal() { backupManagerModalEl.classList.remove("open"); }
+  function openHtmlSaveModal() { htmlSaveModalEl.classList.add("open"); }
+  function closeHtmlSaveModal() { htmlSaveModalEl.classList.remove("open"); }
+
+  // 카테고리 집계 및 렌더링
+  function getCategoryCountMap(filterByCurrentProduct = false) {
+    const map = {};
+    qaData.forEach(item => {
+      const c = String(item.category || "").trim();
+      if (c && !categoriesData.includes(c)) categoriesData.push(c);
+      if (filterByCurrentProduct && currentProduct !== "전체" && (item.product || "공통") !== currentProduct) {
+        return;
+      }
+      if (c) map[c] = (map[c] || 0) + 1;
+    });
+    return map;
+  }
+
+  function renderCategories() {
+    const filteredCountMap = getCategoryCountMap(true);
+    const categoriesWithAll = ["전체", ...categoriesData];
+    if (!categoriesWithAll.includes(currentCategory)) currentCategory = "전체";
+
+    const totalForProduct = currentProduct === "전체"
+      ? qaData.length
+      : qaData.filter(q => (q.product || "공통") === currentProduct).length;
+
+    categoryTabsEl.innerHTML = categoriesWithAll.map(cat => {
+      const count = cat === "전체" ? totalForProduct : (filteredCountMap[cat] || 0);
+      return `
+        <button class="tab-btn ${cat === currentCategory ? 'active' : ''}" data-cat="${escapeHtml(cat)}" onclick="setCategory(this.dataset.cat)">
+          ${escapeHtml(cat)} (${count})
+        </button>
+      `;
+    }).join("") + `
+      <button class="tab-btn-manage" onclick="openCategoryManagerModal()">+ 카테고리 추가·수정</button>
+    `;
+
+    const datalistEl = $("categoryOptions");
+    if (datalistEl) {
+      datalistEl.innerHTML = categoriesData.map(cat => `<option value="${escapeHtml(cat)}"></option>`).join("");
+    }
+
+    renderManageCategoryOptions(categoriesWithAll);
+    updateBadges();
+  }
+
+  function renderManageCategoryOptions(categoriesWithAll) {
+    const selectEl = $("manageCategoryFilter");
+    if (!selectEl) return;
+    const prevVal = selectEl.value || "전체";
+    selectEl.innerHTML = categoriesWithAll.map(cat =>
+      `<option value="${escapeHtml(cat)}">${cat === "전체" ? "전체 문의 카테고리" : escapeHtml(cat)}</option>`
+    ).join("");
+    selectEl.value = categoriesWithAll.includes(prevVal) ? prevVal : "전체";
+  }
+
+  function addCategoryByName(rawName) {
+    const name = String(rawName || "").trim();
+    if (!name) {
+      showToast("추가할 카테고리 이름을 입력해 주세요.");
+      return false;
+    }
+    if (name === "전체") {
+      showToast("'전체'는 기본 탭 이름이므로 카테고리로 사용할 수 없습니다.");
+      return false;
+    }
+    if (categoriesData.includes(name)) {
+      showToast("이미 존재하는 카테고리입니다.");
+      return false;
+    }
+    categoriesData.push(name);
+    saveToStorage();
+    renderCategories();
+    renderCategoryModalList();
+    showToast(`'${name}' 카테고리가 추가되었습니다.`);
+    return true;
+  }
+
+  function addCategoryFromModal() {
+    const input = $("modalNewCategoryInput");
+    if (input && addCategoryByName(input.value)) {
+      input.value = "";
+      input.focus();
+    }
+  }
+
+  function openCategoryManagerModal(focusCat = null) {
+    editingCategoryName = focusCat || null;
+    const input = $("modalNewCategoryInput");
+    if (input) input.value = "";
+    renderCategoryModalList();
+    categoryManagerModalEl.classList.add("open");
+    if (focusCat) {
+      $("catEditInputActive")?.focus();
+    } else {
+      input?.focus();
+    }
+  }
+
+  function closeCategoryManagerModal() {
+    editingCategoryName = null;
+    categoryManagerModalEl.classList.remove("open");
+  }
+
+  function startEditCategoryInModal(catName) {
+    editingCategoryName = catName;
+    renderCategoryModalList();
+    $("catEditInputActive")?.focus();
+  }
+
+  function cancelEditCategoryInModal() {
+    editingCategoryName = null;
+    renderCategoryModalList();
+  }
+
+  function saveEditCategoryInModal(oldName) {
+    const editInput = $("catEditInputActive");
+    if (!editInput) return;
+    const newName = editInput.value.trim();
+    if (!newName) {
+      showToast("변경할 카테고리 이름을 입력해 주세요.");
+      return;
+    }
+    if (newName === "전체") {
+      showToast("'전체'는 카테고리 이름으로 사용할 수 없습니다.");
+      return;
+    }
+    if (newName !== oldName && categoriesData.includes(newName)) {
+      showToast("이미 존재하는 카테고리 이름입니다.");
+      return;
+    }
+
+    const idx = categoriesData.indexOf(oldName);
+    if (idx !== -1) categoriesData[idx] = newName;
+
+    let updatedQCount = 0;
+    qaData = qaData.map(item => {
+      if (item.category === oldName) {
+        updatedQCount++;
+        return { ...item, category: newName };
+      }
+      return item;
+    });
+
+    if (currentCategory === oldName) currentCategory = newName;
+    editingCategoryName = null;
+    refreshAllViews();
+    renderCategoryModalList();
+    showToast(`카테고리가 '${newName}'(으)로 수정되었습니다. (질문 ${updatedQCount}건 반영)`);
+  }
+
+  function deleteCategory(catName) {
+    const affectedCount = qaData.filter(q => q.category === catName).length;
+    const msg = affectedCount > 0
+      ? `'${catName}' 카테고리를 삭제하시겠습니까?\n해당 카테고리에 속한 질문 ${affectedCount}건은 '기타' 카테고리로 이동됩니다.`
+      : `'${catName}' 카테고리를 삭제하시겠습니까?`;
+
+    openConfirmModal("카테고리 삭제", msg, "삭제하기", () => {
+      categoriesData = categoriesData.filter(c => c !== catName);
+      if (affectedCount > 0) {
+        ensureCategoryExists("기타");
+        qaData = qaData.map(item => item.category === catName ? { ...item, category: "기타" } : item);
+      }
+      if (currentCategory === catName) currentCategory = "전체";
+      refreshAllViews();
+      renderCategoryModalList();
+      showToast(`'${catName}' 카테고리가 삭제되었습니다.`);
+    });
+  }
+
+  function renderCategoryModalList() {
+    const listEl = $("categoryModalList");
+    if (!listEl) return;
+    const countMap = getCategoryCountMap(false);
+
+    if (categoriesData.length === 0) {
+      listEl.innerHTML = `<div style="padding:20px; text-align:center; color:var(--muted); font-size:0.88rem;">등록된 문의 카테고리가 없습니다.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = categoriesData.map(cat => {
+      const count = countMap[cat] || 0;
+      if (editingCategoryName === cat) {
+        return `
+          <div class="cat-modal-item" style="background: var(--primary-light);">
+            <input
+              type="text"
+              id="catEditInputActive"
+              class="inline-input"
+              style="flex:1;"
+              value="${escapeHtml(cat)}"
+              data-old="${escapeHtml(cat)}"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveEditCategoryInModal(this.dataset.old); }"
+            >
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-primary btn-sm" data-old="${escapeHtml(cat)}" onclick="saveEditCategoryInModal(this.dataset.old)">저장</button>
+              <button class="btn btn-outline btn-sm" onclick="cancelEditCategoryInModal()">취소</button>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="cat-modal-item">
+          <div>
+            <strong style="font-size:0.9rem; color:#0f172a;">${escapeHtml(cat)}</strong>
+            <span style="font-size:0.76rem; color:var(--muted); margin-left:6px; font-weight:600;">질문 ${count}건</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm" data-cat="${escapeHtml(cat)}" onclick="startEditCategoryInModal(this.dataset.cat)">이름 수정</button>
+            <button class="btn btn-danger btn-sm" data-cat="${escapeHtml(cat)}" onclick="deleteCategory(this.dataset.cat)">삭제</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // [v2.6] 상담 탭 필터링 및 정렬된 목록 반환
+  function getFilteredConsultItems() {
+    const keyword = searchInputEl.value.trim();
+    const filtered = qaData.filter(item => {
+      const itemProd = item.product || "공통";
+      const matchProd = currentProduct === "전체" || itemProd === currentProduct;
+      const matchCat = currentCategory === "전체" || item.category === currentCategory;
+      const matchFav = !filterFavoriteOnly || Boolean(item.isFavorite);
+      const matchKey = matchesKeywordOrTag(item, keyword, false);
+      return matchProd && matchCat && matchFav && matchKey;
+    });
+
+    if (consultSortMode === "most_copied") {
+      return [...filtered].sort((a, b) => (b.copyCount || 0) - (a.copyCount || 0) || (b.isFavorite ? 1 : 0) - (a.isFavorite ? 1 : 0));
+    }
+    if (consultSortMode === "fav_default") {
+      return [...filtered].sort((a, b) => (b.isFavorite ? 1 : 0) - (a.isFavorite ? 1 : 0));
+    }
+    return filtered;
+  }
+
+  // [v2.6] 필터링 결과에 맞춰 우측 답변 창 선택 상태 동기화
+  function syncSelectedConsultQuestion() {
+    const filtered = getFilteredConsultItems();
+    if (filtered.length > 0 && !filtered.some(item => item.id === selectedId)) {
+      selectedId = filtered[0].id;
+    }
+    selectQuestion(selectedId);
+  }
+
+  // 좌측 질문 목록 렌더링
+  function renderQuestions() {
+    const keyword = searchInputEl.value.trim();
+    const filtered = getFilteredConsultItems();
+
+    if (qaData.length === 0) {
+      questionListEl.innerHTML = `
+        <div style="padding: 36px 16px; text-align: center; color: #64748b;">
+          <p style="font-weight: 700; color: #334155; margin-bottom: 8px; font-size: 0.95rem;">등록된 문의글 데이터가 없습니다.</p>
+          <p style="font-size: 0.83rem; margin-bottom: 16px;">보관 중인 <b>백업 파일(.json)</b> 또는 <b>엑셀 파일(.xlsx)</b>을 불러와 바로 사용하세요.</p>
+          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="triggerFileInput('importFileInput')">📂 백업 파일(.json) 불러오기</button>
+            <button class="btn btn-secondary btn-sm" onclick="triggerFileInput('excelFileInput')">📊 엑셀 파일(.xlsx) 불러오기</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (filtered.length === 0) {
+      const hasNarrowFilter = currentProduct !== "전체" || currentCategory !== "전체" || filterFavoriteOnly;
+      questionListEl.innerHTML = `
+        <div style="padding: 32px 16px; text-align: center; color: #64748b;">
+          <p style="font-weight: 600; color: #334155; margin-bottom: 10px;">조건에 맞는 질문이 없습니다.</p>
+          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+            ${keyword && hasNarrowFilter ? `
+              <button type="button" class="btn btn-primary btn-sm" onclick="searchInAllFilters()">
+                🔍 전체 제품·카테고리에서 '${escapeHtml(keyword)}' 다시 검색
+              </button>
+            ` : ""}
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetConsultFilters()">
+              ↺ 모든 필터 초기화
+            </button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    questionListEl.innerHTML = filtered.map(item => {
+      const prodLabel = item.product || "공통";
+      const isSelected = item.id === selectedId;
+      const copyBadge = (item.copyCount || 0) > 0
+        ? `<span class="copy-count-pill" title="누적 복사 횟수">복사 ${item.copyCount}</span>`
+        : "";
+      return `
+        <div class="q-item ${isSelected ? 'selected' : ''}" data-qid="${item.id}" onclick="selectQuestion(${item.id})">
+          <div class="q-badges-row">
+            <div class="q-badges-left">
+              <span class="q-product-badge" style="${getProductBadgeStyle(prodLabel, isSelected)}">${escapeHtml(prodLabel)}</span>
+              <span class="q-badge">${escapeHtml(item.category)}</span>
+            </div>
+            <div class="q-badges-right">
+              ${copyBadge}
+              <button
+                type="button"
+                class="fav-star-btn ${item.isFavorite ? 'active' : ''}"
+                onclick="toggleFavorite(${item.id}, event)"
+                title="${item.isFavorite ? '즐겨찾기 해제' : '즐겨찾기 상단 고정'}"
+              >${item.isFavorite ? '★' : '☆'}</button>
+            </div>
+          </div>
+          <div class="q-text">Q. ${highlightText(item.question, keyword)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function selectQuestion(id) {
+    selectedId = id;
+    const item = qaData.find(q => q.id === id);
+    const ansTagsEl = $("ansTags");
+    const ansProdEl = $("ansProduct");
+    const ansFavBtn = $("ansFavBtn");
+    const ansCopyCount = $("ansCopyCount");
+    const keyword = searchInputEl.value.trim();
+
+    if (!item) {
+      $("ansCategory").textContent = "-";
+      ansProdEl.textContent = "-";
+      ansProdEl.setAttribute("style", getProductBadgeStyle("공통", false));
+      $("ansTitle").textContent = qaData.length === 0 ? "데이터를 등록하거나 불러와 주세요" : "질문을 선택해 주세요";
+      $("ansContent").textContent = qaData.length === 0
+        ? "좌측의 [📂 백업 파일 불러오기], [📊 엑셀 파일 불러오기] 버튼이나 상단 [⚙️ 설정] 탭에서 데이터를 불러오실 수 있습니다."
+        : "";
+      if (ansTagsEl) ansTagsEl.innerHTML = "";
+      if (ansFavBtn) ansFavBtn.style.display = "none";
+      if (ansCopyCount) ansCopyCount.style.display = "none";
+      renderQuestions();
+      return;
+    }
+
+    const prodName = item.product || "공통";
+    $("ansCategory").textContent = item.category;
+    ansProdEl.textContent = prodName;
+    ansProdEl.setAttribute("style", getProductBadgeStyle(prodName, false));
+    $("ansTitle").innerHTML = `Q. ${highlightText(item.question, keyword)}`;
+    $("ansContent").innerHTML = highlightText(item.answer, keyword);
+
+    if (ansFavBtn) {
+      ansFavBtn.style.display = "inline-flex";
+      ansFavBtn.textContent = item.isFavorite ? "★" : "☆";
+      ansFavBtn.classList.toggle("active", Boolean(item.isFavorite));
+    }
+    if (ansCopyCount) {
+      ansCopyCount.style.display = "inline-flex";
+      ansCopyCount.textContent = `복사 ${item.copyCount || 0}회`;
+    }
+
+    if (ansTagsEl) {
+      ansTagsEl.innerHTML = (item.tags && item.tags.length > 0)
+        ? item.tags.map(t => `<button type="button" class="hashtag-badge" data-tag="${escapeHtml(t)}" onclick="filterByTag(this.dataset.tag, 'consult')" title="클릭 시 #${escapeHtml(t)} 태그 검색">#${escapeHtml(t)}</button>`).join("")
+        : "";
+    }
+    renderQuestions();
+  }
+
+  function setCategory(cat) {
+    currentCategory = cat;
+    renderCategories();
+    renderPopularTags();
+    syncSelectedConsultQuestion();
+    updateFilterResetButtons();
+  }
+
+  // 관리 페이지 테이블 렌더링 및 인라인 수정
+  function getFilteredManageItems() {
+    const prodFilter = $("manageProductFilter")?.value || "전체";
+    const catFilter = $("manageCategoryFilter")?.value || "전체";
+    const keyword = (manageSearchInputEl?.value || "").trim();
+    return qaData.filter(item => {
+      const itemProd = item.product || "공통";
+      const matchProd = prodFilter === "전체" || itemProd === prodFilter;
+      const matchCat = catFilter === "전체" || item.category === catFilter;
+      const matchKey = matchesKeywordOrTag(item, keyword, true);
+      return matchProd && matchCat && matchKey;
+    });
+  }
+
+  function renderManageTable() {
+    const tbody = $("manageTableBody");
+    if (!tbody) return;
+    const filtered = getFilteredManageItems();
+
+    const validIds = new Set(qaData.map(d => d.id));
+    selectedIds.forEach(id => { if (!validIds.has(id)) selectedIds.delete(id); });
+    updateSelectionUI(filtered);
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 36px; color: var(--muted);">조건에 맞는 질문 데이터가 없습니다. [+ 새 질문 추가] 또는 [⚙️ 설정] 탭을 이용해 데이터를 등록해 주세요.</td></tr>`;
+      return;
+    }
+
+    const manageKw = (manageSearchInputEl?.value || "").trim();
+
+    tbody.innerHTML = filtered.map((item, idx) => {
+      const isEditing = inlineEditingId === item.id;
+      const isChecked = selectedIds.has(item.id);
+      const itemTags = item.tags || [];
+      const itemProd = item.product || "공통";
+
+      if (isEditing) {
+        return `
+          <tr class="editing-row">
+            <td class="col-check">
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleSelectRow(${item.id}, this.checked)">
+            </td>
+            <td class="col-no">#${idx + 1}</td>
+            <td class="col-cat">
+              <input type="text" id="inlineProd_${item.id}" list="productOptions" class="inline-input" value="${escapeHtml(itemProd)}" placeholder="제품 카테고리 (예: 전기요)">
+              <input type="text" id="inlineCat_${item.id}" list="categoryOptions" class="inline-input" style="margin-top:5px;" value="${escapeHtml(item.category)}" placeholder="문의 카테고리">
+              <input type="text" id="inlineTags_${item.id}" class="inline-input" style="margin-top:5px;" value="${escapeHtml(itemTags.join(', '))}" placeholder="태그 (쉼표 구분)">
+            </td>
+            <td class="col-q">
+              <input type="text" id="inlineQ_${item.id}" class="inline-input" value="${escapeHtml(item.question)}">
+            </td>
+            <td class="col-a">
+              <textarea id="inlineA_${item.id}" class="inline-textarea">${escapeHtml(item.answer)}</textarea>
+            </td>
+            <td class="col-actions">
+              <button class="btn btn-primary btn-sm" onclick="saveInlineEdit(${item.id})">저장</button>
+              <button class="btn btn-outline btn-sm" onclick="cancelInlineEdit()">취소</button>
+            </td>
+          </tr>
+        `;
+      }
+
+      const manageTagsHtml = itemTags.length > 0
+        ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">${itemTags.map(t => `<button type="button" class="hashtag-badge" style="font-size:0.7rem;padding:1px 6px;" data-tag="${escapeHtml(t)}" onclick="filterByTag(this.dataset.tag, 'manage')">#${escapeHtml(t)}</button>`).join("")}</div>`
+        : "";
+
+      return `
+        <tr>
+          <td class="col-check">
+            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleSelectRow(${item.id}, this.checked)">
+          </td>
+          <td class="col-no">
+            <div style="display:flex; align-items:center; gap:4px;">
+              <span>#${idx + 1}</span>
+              <button type="button" class="fav-star-btn ${item.isFavorite ? 'active' : ''}" onclick="toggleFavorite(${item.id}, event)" title="즐겨찾기 토글">${item.isFavorite ? '★' : '☆'}</button>
+            </div>
+            ${(item.copyCount || 0) > 0 ? `<div style="font-size:0.7rem; color:#94a3b8; margin-top:2px;">복사 ${item.copyCount}회</div>` : ""}
+          </td>
+          <td class="col-cat">
+            <div style="display:flex; flex-wrap:wrap; gap:5px;">
+              <span class="q-product-badge" style="${getProductBadgeStyle(itemProd, false)}">${escapeHtml(itemProd)}</span>
+              <span class="q-badge">${escapeHtml(item.category)}</span>
+            </div>
+            ${manageTagsHtml}
+          </td>
+          <td class="col-q">Q. ${highlightText(item.question, manageKw)}</td>
+          <td class="col-a">${highlightText(item.answer, manageKw)}</td>
+          <td class="col-actions">
+            <button class="btn btn-secondary btn-sm" onclick="startInlineEdit(${item.id})">빠른 수정</button>
+            <button class="btn btn-outline btn-sm" onclick="openModal('edit', ${item.id})">상세</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteQAItem(${item.id})">삭제</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function startInlineEdit(id) {
+    inlineEditingId = id;
+    renderManageTable();
+    $(`inlineQ_${id}`)?.focus();
+  }
+
+  function cancelInlineEdit() {
+    inlineEditingId = null;
+    renderManageTable();
+  }
+
+  function saveInlineEdit(id) {
+    const prodEl = $(`inlineProd_${id}`);
+    const catEl = $(`inlineCat_${id}`);
+    const tagsEl = $(`inlineTags_${id}`);
+    const qEl = $(`inlineQ_${id}`);
+    const aEl = $(`inlineA_${id}`);
+    if (!catEl || !qEl || !aEl) return;
+
+    const product = (prodEl ? prodEl.value.trim() : "") || "공통";
+    const category = catEl.value.trim() || "기타";
+    const tags = parseTagsInput(tagsEl ? tagsEl.value : "");
+    const question = qEl.value.trim();
+    const answer = aEl.value.trim();
+
+    if (!question || !answer) {
+      showToast("질문과 답변을 모두 입력해 주세요.");
+      return;
+    }
+
+    const idx = qaData.findIndex(q => q.id === id);
+    if (idx !== -1) {
+      ensureProductExists(product);
+      ensureCategoryExists(category);
+      qaData[idx] = { ...qaData[idx], product, category, question, answer, tags };
+      inlineEditingId = null;
+      refreshAllViews();
+      showToast("수정 사항이 즉시 반영되었습니다.");
+    }
+  }
+
+  function toggleSelectRow(id, checked) {
+    if (checked) selectedIds.add(id);
+    else selectedIds.delete(id);
+    updateSelectionUI(getFilteredManageItems());
+  }
+
+  function toggleSelectAll(checked) {
+    getFilteredManageItems().forEach(item => {
+      if (checked) selectedIds.add(item.id);
+      else selectedIds.delete(item.id);
+    });
+    renderManageTable();
+  }
+
+  function updateSelectionUI(filtered) {
+    const label = $("selectedCountLabel");
+    if (label) label.textContent = `선택 ${selectedIds.size}개`;
+    const allCheck = $("selectAllCheckbox");
+    if (allCheck) {
+      allCheck.checked = filtered.length > 0 && filtered.every(item => selectedIds.has(item.id));
+    }
+  }
+
+  function deleteSelectedQAs() {
+    if (selectedIds.size === 0) {
+      showToast("삭제할 질문을 먼저 체크해 주세요.");
+      return;
+    }
+    const count = selectedIds.size;
+    openConfirmModal("선택 항목 일괄 삭제", `선택한 ${count}개의 질문을 정말 삭제하시겠습니까?`, "일괄 삭제", () => {
+      qaData = qaData.filter(item => !selectedIds.has(item.id));
+      selectedIds.clear();
+      selectedId = qaData.length > 0 ? qaData[0].id : null;
+      refreshAllViews();
+      showToast(`${count}개의 질문이 삭제되었습니다.`);
+    });
+  }
+
+  // 일괄 제품 카테고리 변경
+  function openBulkProductModal() {
+    if (selectedIds.size === 0) {
+      showToast("제품 카테고리를 변경할 질문을 먼저 체크해 주세요.");
+      return;
+    }
+    $("bulkProductDesc").textContent = `현재 선택된 ${selectedIds.size}개 질문의 제품 카테고리를 일괄 변경합니다.`;
+    $("bulkProductInput").value = "";
+    bulkProductModalEl.classList.add("open");
+    $("bulkProductInput").focus();
+  }
+
+  function closeBulkProductModal() {
+    bulkProductModalEl.classList.remove("open");
+  }
+
+  function applyBulkProduct() {
+    const newProd = $("bulkProductInput").value.trim();
+    if (!newProd) {
+      showToast("변경할 제품 카테고리 이름을 입력하거나 선택해 주세요.");
+      return;
+    }
+    ensureProductExists(newProd);
+    let count = 0;
+    qaData = qaData.map(item => {
+      if (selectedIds.has(item.id)) {
+        count++;
+        return { ...item, product: newProd };
+      }
+      return item;
+    });
+    refreshAllViews();
+    closeBulkProductModal();
+    showToast(`${count}개 질문의 제품 카테고리가 '${newProd}'(으)로 변경되었습니다.`);
+  }
+
+  // 일괄 카테고리 변경
+  function openBulkCategoryModal() {
+    if (selectedIds.size === 0) {
+      showToast("카테고리를 변경할 질문을 먼저 체크해 주세요.");
+      return;
+    }
+    $("bulkCategoryDesc").textContent = `현재 선택된 ${selectedIds.size}개 질문의 카테고리를 일괄 변경합니다.`;
+    $("bulkCategoryInput").value = "";
+    bulkCategoryModalEl.classList.add("open");
+    $("bulkCategoryInput").focus();
+  }
+
+  function closeBulkCategoryModal() {
+    bulkCategoryModalEl.classList.remove("open");
+  }
+
+  function applyBulkCategory() {
+    const newCat = $("bulkCategoryInput").value.trim();
+    if (!newCat) {
+      showToast("변경할 카테고리 이름을 입력해 주세요.");
+      return;
+    }
+    ensureCategoryExists(newCat);
+    let count = 0;
+    qaData = qaData.map(item => {
+      if (selectedIds.has(item.id)) {
+        count++;
+        return { ...item, category: newCat };
+      }
+      return item;
+    });
+    refreshAllViews();
+    closeBulkCategoryModal();
+    showToast(`${count}개 질문의 카테고리가 '${newCat}'(으)로 변경되었습니다.`);
+  }
+
+  // 질문 추가/수정 모달
+  function openModal(mode, targetId = null) {
+    modalMode = mode;
+    const prodInput = $("inputProduct");
+    const catInput = $("inputCategory");
+    const qInput = $("inputQuestion");
+    const tagsInput = $("inputTags");
+    const aInput = $("inputAnswer");
+    const copyMetaEl = $("modalCopyMeta");
+
+    if (mode === "add") {
+      editingTargetId = null;
+      $("modalTitle").textContent = "새 질문 등록";
+      prodInput.value = currentProduct !== "전체" ? currentProduct : "공통";
+      catInput.value = currentCategory !== "전체" ? currentCategory : (categoriesData[0] || "기타");
+      qInput.value = "";
+      tagsInput.value = "";
+      aInput.value = "안녕하세요, 고객님. 보이러입니다.\n\n감사합니다.";
+      copyMetaEl?.classList.remove("visible");
+    } else if (mode === "edit") {
+      const idToEdit = targetId !== null ? targetId : selectedId;
+      const currentItem = qaData.find(q => q.id === idToEdit);
+      if (!currentItem) {
+        showToast("수정할 질문을 먼저 선택해 주세요.");
+        return;
+      }
+      editingTargetId = currentItem.id;
+      $("modalTitle").textContent = "질문 및 답변 수정";
+      prodInput.value = currentItem.product || "공통";
+      catInput.value = currentItem.category;
+      qInput.value = currentItem.question;
+      tagsInput.value = (currentItem.tags || []).join(", ");
+      aInput.value = currentItem.answer;
+      updateModalCopyMetaUI(currentItem.copyCount || 0);
+      copyMetaEl?.classList.add("visible");
+    }
+
+    modalEl.classList.add("open");
+    qInput.focus();
+  }
+
+  function updateModalCopyMetaUI(count) {
+    const countEl = $("modalCopyCountText");
+    const resetBtn = $("modalResetCopyBtn");
+    const safeCount = Math.max(0, Number(count) || 0);
+    if (countEl) countEl.textContent = `${safeCount}회`;
+    if (resetBtn) {
+      resetBtn.disabled = safeCount === 0;
+      resetBtn.style.opacity = safeCount === 0 ? "0.5" : "1";
+      resetBtn.style.cursor = safeCount === 0 ? "not-allowed" : "pointer";
+    }
+  }
+
+  function resetEditingCopyCount() {
+    if (modalMode !== "edit" || editingTargetId === null) return;
+    const idx = qaData.findIndex(q => q.id === editingTargetId);
+    if (idx === -1) return;
+    if ((qaData[idx].copyCount || 0) === 0) return;
+
+    qaData[idx].copyCount = 0;
+    saveToStorage();
+    updateModalCopyMetaUI(0);
+    selectQuestion(selectedId);
+    renderManageTable();
+    showToast("복사 횟수가 0회로 초기화되었습니다.");
+  }
+
+  function closeModal() {
+    modalEl.classList.remove("open");
+  }
+
+  function saveQA() {
+    const product = $("inputProduct").value.trim() || "공통";
+    const category = $("inputCategory").value.trim() || "기타";
+    const question = $("inputQuestion").value.trim();
+    const tags = parseTagsInput($("inputTags").value);
+    const answer = $("inputAnswer").value.trim();
+
+    if (!question || !answer) {
+      showToast("질문과 답변 내용을 모두 입력해 주세요.");
+      return;
+    }
+
+    ensureProductExists(product);
+    ensureCategoryExists(category);
+
+    if (modalMode === "add") {
+      const newId = qaData.length > 0 ? Math.max(...qaData.map(d => d.id)) + 1 : 1;
+      qaData.unshift({ id: newId, product, category, question, answer, tags, isFavorite: false, copyCount: 0 });
+      selectedId = newId;
+      showToast("새 질문이 등록되었습니다.");
+    } else {
+      const idToSave = editingTargetId !== null ? editingTargetId : selectedId;
+      const idx = qaData.findIndex(q => q.id === idToSave);
+      if (idx !== -1) {
+        qaData[idx] = { ...qaData[idx], product, category, question, answer, tags };
+        selectedId = idToSave;
+        showToast("질문 및 답변이 수정되었습니다.");
+      }
+    }
+
+    refreshAllViews();
+    closeModal();
+  }
+
+  // 확인 모달
+  function openConfirmModal(title, desc, btnText, callback) {
+    $("confirmModalTitle").textContent = title;
+    $("confirmModalDesc").textContent = desc;
+    $("confirmModalBtn").textContent = btnText;
+    pendingConfirmCallback = callback;
+    confirmModalEl.classList.add("open");
+  }
+
+  function closeConfirmModal() {
+    confirmModalEl.classList.remove("open");
+    pendingConfirmCallback = null;
+  }
+
+  function executeConfirmAction() {
+    if (typeof pendingConfirmCallback === "function") pendingConfirmCallback();
+    closeConfirmModal();
+  }
+
+  function deleteCurrentQA() {
+    if (!selectedId) {
+      showToast("삭제할 질문을 먼저 선택해 주세요.");
+      return;
+    }
+    deleteQAItem(selectedId);
+  }
+
+  function deleteQAItem(id) {
+    const targetItem = qaData.find(q => q.id === id);
+    if (!targetItem) {
+      showToast("삭제할 질문을 찾을 수 없습니다.");
+      return;
+    }
+
+    openConfirmModal("질문 삭제", `정말 이 질문을 삭제하시겠습니까?\n\n[Q. ${targetItem.question}]`, "삭제하기", () => {
+      qaData = qaData.filter(q => q.id !== id);
+      selectedIds.delete(id);
+      if (selectedId === id) {
+        selectedId = qaData.length > 0 ? qaData[0].id : null;
+      }
+      refreshAllViews();
+      showToast("질문이 삭제되었습니다.");
+    });
+  }
+
+  function resetDefaultData() {
+    openConfirmModal(
+      "질문 데이터 비우기",
+      "현재 등록된 모든 질문·답변과 문의 카테고리를 비우고, 제품 카테고리 목록과 색상은 기본 7종(전기요, 전기담요, 히팅패드, 풋워머, 메디컬, 가습기, 전동칫솔)으로 초기화할까요?",
+      "초기화 실행",
+      () => {
+        qaData = [];
+        categoriesData = [];
+        productsData = [...BASE_DEFAULT_PRODUCTS];
+        productColorsData = { ...BASE_DEFAULT_PRODUCT_COLORS };
+        selectedIds.clear();
+        inlineEditingId = null;
+        currentCategory = "전체";
+        currentProduct = "전체";
+        filterFavoriteOnly = false;
+        $("favOnlyBtn")?.classList.remove("active");
+        selectedId = null;
+        refreshAllViews();
+        showToast("질문 데이터가 비워지고 기본 제품 카테고리 7종 및 색상으로 초기화되었습니다.");
+      }
+    );
+  }
+
+  // 엑셀 파일 파싱 및 내보내기
+  function handleExcelFileSelect(event) {
+    const file = event.target.files?.[0];
+    if (file) {
+      closeExcelManagerModal();
+      processExcelFile(file);
+    }
+  }
+
+  function processExcelFile(file) {
+    if (typeof XLSX === "undefined") {
+      showToast("엑셀 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const workbook = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+
+        if (!rows || rows.length === 0) {
+          showToast("엑셀 시트에 데이터가 없습니다.");
+          return;
+        }
+
+        const parsedItems = parseRowsFromExcel(rows);
+        if (parsedItems.length === 0) {
+          showToast("질문과 답변 데이터를 찾을 수 없습니다. 양식을 확인해 주세요.");
+          return;
+        }
+
+        openImportPreviewModal(parsedItems, null, null, null, `엑셀 파일(${file.name})`);
+      } catch (err) {
+        showToast("엑셀 파일을 읽는 중 오류가 발생했습니다.");
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function parseRowsFromExcel(rows) {
+    const nonEmptyRows = rows.filter(r => Array.isArray(r) && r.some(cell => String(cell ?? "").trim() !== ""));
+    if (nonEmptyRows.length === 0) return [];
+
+    const firstRow = nonEmptyRows[0].map(c => String(c ?? "").trim().toLowerCase());
+    let catIdx = -1, prodIdx = -1, qIdx = -1, aIdx = -1, tagIdx = -1, favIdx = -1, copyIdx = -1, startRow = 0;
+
+    firstRow.forEach((col, i) => {
+      if (prodIdx === -1 && (col.includes("제품") || col.includes("모델") || col.includes("품목") || col === "product" || col === "model")) prodIdx = i;
+      else if (catIdx === -1 && (col.includes("카테고리") || col.includes("분류") || col.includes("구분") || col === "category")) catIdx = i;
+      if (qIdx === -1 && (col.includes("질문") || col.includes("문의") || col.includes("제목") || col === "q" || col === "question")) qIdx = i;
+      if (aIdx === -1 && (col.includes("답변") || col.includes("응대") || col.includes("내용") || col === "a" || col === "answer")) aIdx = i;
+      if (tagIdx === -1 && (col.includes("태그") || col.includes("해시태그") || col.includes("키워드") || col === "tag" || col === "tags")) tagIdx = i;
+      if (favIdx === -1 && (col.includes("즐겨찾기") || col === "favorite" || col === "fav")) favIdx = i;
+      if (copyIdx === -1 && (col.includes("복사") || col === "copycount")) copyIdx = i;
+    });
+
+    if (qIdx !== -1 && aIdx !== -1) {
+      startRow = 1;
+    } else {
+      const sampleCols = nonEmptyRows[0].length;
+      if (sampleCols >= 5) { prodIdx = 0; catIdx = 1; qIdx = 2; aIdx = 3; tagIdx = 4; }
+      else if (sampleCols === 4) { catIdx = 0; qIdx = 1; aIdx = 2; tagIdx = 3; }
+      else if (sampleCols === 3) { catIdx = 0; qIdx = 1; aIdx = 2; }
+      else if (sampleCols === 2) { catIdx = -1; qIdx = 0; aIdx = 1; }
+      else return [];
+    }
+
+    const result = [];
+    for (let i = startRow; i < nonEmptyRows.length; i++) {
+      const row = nonEmptyRows[i];
+      const category = catIdx !== -1 ? String(row[catIdx] ?? "").trim() || "기타" : "기타";
+      const product = prodIdx !== -1 ? String(row[prodIdx] ?? "").trim() || "공통" : "공통";
+      const question = String(row[qIdx] ?? "").trim().replace(/^Q\.\s*/i, "");
+      const answer = String(row[aIdx] ?? "").trim();
+      const tags = tagIdx !== -1 ? parseTagsInput(row[tagIdx]) : [];
+      const favRaw = favIdx !== -1 ? String(row[favIdx] ?? "").trim().toLowerCase() : "";
+      const isFavorite = favRaw === "y" || favRaw === "true" || favRaw === "1" || favRaw === "★";
+      const copyCount = copyIdx !== -1 ? Math.max(0, parseInt(row[copyIdx], 10) || 0) : 0;
+
+      if (question && answer) {
+        result.push({ id: result.length + 1, product, category, question, answer, tags, isFavorite, copyCount });
+      }
+    }
+    return result;
+  }
+
+  function exportToExcel() {
+    if (typeof XLSX === "undefined") {
+      showToast("엑셀 라이브러리를 불러오지 못했습니다.");
+      return;
+    }
+    if (!qaData.length) {
+      showToast("내보낼 질문 데이터가 없습니다.");
+      return;
+    }
+
+    const sheetData = qaData.map((item, idx) => ({
+      "번호": idx + 1,
+      "제품 카테고리": item.product || "공통",
+      "카테고리": item.category,
+      "질문": item.question,
+      "답변": item.answer,
+      "해시태그": formatTagsString(item.tags),
+      "즐겨찾기": item.isFavorite ? "Y" : "",
+      "복사횟수": item.copyCount || 0
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(sheetData);
+    ws["!cols"] = [{ wch: 8 }, { wch: 16 }, { wch: 18 }, { wch: 42 }, { wch: 70 }, { wch: 28 }, { wch: 10 }, { wch: 10 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "보이러_QA_목록");
+    XLSX.writeFile(wb, `보이러_QA_목록_${getTodayString()}.xlsx`);
+    showToast(`엑셀 파일 저장 완료 (${qaData.length}개 질문)`);
+  }
+
+  function downloadExcelTemplate() {
+    if (typeof XLSX === "undefined") {
+      showToast("엑셀 라이브러리를 불러오지 못했습니다.");
+      return;
+    }
+    const ws = XLSX.utils.json_to_sheet([{
+      "제품 카테고리": "전기요",
+      "카테고리": "조절기·작동",
+      "질문": "",
+      "답변": "",
+      "해시태그": ""
+    }]);
+    ws["!cols"] = [{ wch: 16 }, { wch: 18 }, { wch: 42 }, { wch: 70 }, { wch: 28 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "QA업로드양식");
+    XLSX.writeFile(wb, "보이러_QA_엑셀업로드_양식_v2.6.xlsx");
+    showToast("엑셀 업로드 양식 파일이 다운로드되었습니다.");
+  }
+
+  // HTML 자체 다운로드 (열린 모달과 토스트를 먼저 정리하고 안전하게 직렬화하여 저장)
+  function downloadSelfHtml() {
+    document.querySelectorAll(".modal-overlay.open").forEach(m => m.classList.remove("open"));
+    $("toastMsg")?.classList.remove("show");
+
+    const safeJson = obj => JSON.stringify(obj, null, 4).replace(/<\//g, "<\\/");
+    const serializedProducts = safeJson(productsData);
+    const serializedProductColors = safeJson(productColorsData);
+    const serializedCategories = safeJson(categoriesData);
+    const serializedData = safeJson(qaData);
+    const replacementBlock =
+      `/* DEFAULT_QA_DATA_START */\n` +
+      `  const defaultProducts = ${serializedProducts};\n` +
+      `  const defaultProductColors = ${serializedProductColors};\n` +
+      `  const defaultCategories = ${serializedCategories};\n` +
+      `  const defaultQaData = ${serializedData};\n` +
+      `  /* DEFAULT_QA_DATA_END */`;
+
+    const updatedHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML.replace(
+      /\/\* DEFAULT_QA_DATA_START \*\/[\s\S]*?\/\* DEFAULT_QA_DATA_END \*\//,
+      () => replacementBlock
+    );
+
+    downloadBlob(updatedHtml, "text/html;charset=utf-8", `보이러_QA_상담관리프로그램_v2.6_${getTodayString()}.html`);
+    showToast("현재 데이터와 즐겨찾기·색상 설정이 내장된 HTML 파일이 다운로드되었습니다.");
+  }
+
+  // 백업 저장 및 불러오기
+  function exportData() {
+    if (!qaData.length && !categoriesData.length && !productsData.length) {
+      showToast("백업할 데이터가 없습니다.");
+      return;
+    }
+
+    const payload = {
+      version: "2.6",
+      exportedAt: new Date().toISOString(),
+      products: productsData,
+      productColors: productColorsData,
+      categories: categoriesData,
+      data: qaData
+    };
+
+    downloadBlob(JSON.stringify(payload, null, 2), "application/json;charset=utf-8", `보이러_QA_백업_${getTodayString()}.json`);
+    showToast(`백업 저장 완료 (질문 ${qaData.length}개 / 제품 카테고리 ${productsData.length}개)`);
+  }
+
+  function handleJsonFileSelect(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    closeBackupManagerModal();
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.data) ? parsed.data : []);
+        const importedCats = Array.isArray(parsed?.categories)
+          ? parsed.categories.map(c => String(c || "").trim()).filter(Boolean)
+          : null;
+        const importedProds = Array.isArray(parsed?.products)
+          ? parsed.products.map(p => String(p || "").trim()).filter(Boolean)
+          : null;
+        const importedColors = (parsed?.productColors && typeof parsed.productColors === "object")
+          ? parsed.productColors
+          : null;
+
+        const cleaned = list
+          .filter(item => item && typeof item.question === "string" && typeof item.answer === "string")
+          .map((item, idx) => normalizeQaItem(item, idx + 1));
+
+        if (!cleaned.length && (!importedCats || !importedCats.length) && (!importedProds || !importedProds.length)) {
+          showToast("유효한 백업 데이터가 없는 파일입니다.");
+          return;
+        }
+
+        openImportPreviewModal(cleaned, importedCats, importedProds, importedColors, `백업 파일(${file.name})`);
+      } catch (err) {
+        showToast("백업 파일을 읽는 중 오류가 발생했습니다.");
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function openImportPreviewModal(cleanedList, importedCats, importedProds, importedColors, sourceLabel) {
+    pendingImportData = cleanedList;
+    pendingImportCategories = importedCats;
+    pendingImportProducts = importedProds;
+    pendingImportProductColors = importedColors;
+    $("importModalTitle").textContent = `${sourceLabel} 불러오기 확인`;
+    const metaNotices = [];
+    if (importedProds?.length) metaNotices.push(`제품 카테고리 ${importedProds.length}개`);
+    if (importedCats?.length) metaNotices.push(`문의 카테고리 ${importedCats.length}개`);
+    const metaStr = metaNotices.length ? ` (${metaNotices.join(", ")} 포함)` : "";
+
+    $("importModalDesc").textContent =
+      `총 ${cleanedList.length}개의 질문·답변${metaStr}을 확인했습니다.\n• 기존 목록에 합치기: 동일한 질문은 답변을 업데이트하고 새로운 질문·제품·문의 카테고리는 추가합니다.\n• 전체 덮어쓰기: 기존 목록을 지우고 불러온 파일 내용으로 교체합니다.`;
+
+    const previewBox = $("importPreviewBox");
+    if (!cleanedList.length) {
+      previewBox.innerHTML = `<div style="padding:12px; color:var(--muted);">질문 데이터 없이 제품/문의 카테고리 설정만 포함된 백업 파일입니다.</div>`;
+    } else {
+      const sample = cleanedList.slice(0, 8);
+      previewBox.innerHTML = sample.map((item, i) => {
+        const tagStr = item.tags?.length ? ` <span style="color:var(--blue);font-weight:600;">${formatTagsString(item.tags)}</span>` : "";
+        return `
+          <div class="preview-item">
+            <div class="preview-q">[${escapeHtml(item.product || "공통")} · ${escapeHtml(item.category)}] Q${i + 1}. ${escapeHtml(item.question)}${tagStr}</div>
+            <div class="preview-a">${escapeHtml(item.answer)}</div>
+          </div>
+        `;
+      }).join("") + (cleanedList.length > 8 ? `<div style="padding:8px; color:var(--muted); text-align:center;">...외 ${cleanedList.length - 8}개 질문 더 있음</div>` : "");
+    }
+
+    importModalEl.classList.add("open");
+  }
+
+  function closeImportModal() {
+    importModalEl.classList.remove("open");
+    pendingImportData = null;
+    pendingImportCategories = null;
+    pendingImportProducts = null;
+    pendingImportProductColors = null;
+  }
+
+  function applyImportedData(mode) {
+    if (!pendingImportData && !pendingImportCategories && !pendingImportProducts) {
+      closeImportModal();
+      return;
+    }
+
+    const listToApply = pendingImportData || [];
+
+    if (mode === "replace") {
+      productsData = pendingImportProducts?.length ? [...new Set(pendingImportProducts)] : [...BASE_DEFAULT_PRODUCTS];
+      productColorsData = { ...BASE_DEFAULT_PRODUCT_COLORS, ...(pendingImportProductColors || {}) };
+      categoriesData = pendingImportCategories?.length ? [...new Set(pendingImportCategories)] : [];
+      qaData = listToApply.map((item, idx) => {
+        ensureProductExists(item.product);
+        ensureCategoryExists(item.category);
+        return normalizeQaItem({ ...item, id: idx + 1 }, idx + 1);
+      });
+      selectedIds.clear();
+      currentCategory = "전체";
+      currentProduct = "전체";
+      filterFavoriteOnly = false;
+      $("favOnlyBtn")?.classList.remove("active");
+      selectedId = qaData.length > 0 ? qaData[0].id : null;
+      refreshAllViews();
+      showToast(`총 ${qaData.length}개의 질문으로 전체 교체되었습니다.`);
+    } else if (mode === "merge") {
+      if (pendingImportProductColors) {
+        Object.entries(pendingImportProductColors).forEach(([k, v]) => {
+          const validHex = parseColorStringToHex(v);
+          if (validHex) productColorsData[k] = validHex;
+        });
+      }
+      pendingImportProducts?.forEach(p => ensureProductExists(p));
+      pendingImportCategories?.forEach(c => ensureCategoryExists(c));
+      let nextId = qaData.length > 0 ? Math.max(...qaData.map(d => d.id)) + 1 : 1;
+      let addedCount = 0, updatedCount = 0;
+
+      listToApply.forEach(importedItem => {
+        const prod = importedItem.product || "공통";
+        ensureProductExists(prod);
+        ensureCategoryExists(importedItem.category);
+        const existingIdx = qaData.findIndex(q => q.question === importedItem.question);
+        if (existingIdx !== -1) {
+          const mergedTags = parseTagsInput([...(qaData[existingIdx].tags || []), ...(importedItem.tags || [])]);
+          qaData[existingIdx] = {
+            ...qaData[existingIdx],
+            product: prod !== "공통" ? prod : (qaData[existingIdx].product || "공통"),
+            category: importedItem.category,
+            answer: importedItem.answer,
+            tags: mergedTags,
+            isFavorite: qaData[existingIdx].isFavorite || Boolean(importedItem.isFavorite),
+            copyCount: Math.max(qaData[existingIdx].copyCount || 0, importedItem.copyCount || 0)
+          };
+          updatedCount++;
+        } else {
+          qaData.unshift(normalizeQaItem({ ...importedItem, id: nextId++, product: prod }, nextId));
+          addedCount++;
+        }
+      });
+
+      selectedId = qaData.length > 0 ? qaData[0].id : null;
+      refreshAllViews();
+      showToast(`불러오기 병합 완료 (신규 ${addedCount}개 추가, 기존 ${updatedCount}개 수정)`);
+    }
+
+    closeImportModal();
+  }
+
+  // 클립보드 복사 + 누적 복사 횟수 기록
+  function copyAnswer() {
+    const idx = qaData.findIndex(q => q.id === selectedId);
+    if (idx === -1 || !qaData[idx].answer) {
+      showToast("복사할 답변이 없습니다.");
+      return;
+    }
+
+    const answerText = qaData[idx].answer;
+    const onCopySuccess = () => {
+      qaData[idx].copyCount = (qaData[idx].copyCount || 0) + 1;
+      saveToStorage();
+      selectQuestion(selectedId);
+      renderManageTable();
+
+      const btn = $("copyBtn");
+      const orig = "답변 복사하기";
+      btn.textContent = "복사 완료!";
+      showToast("답변이 클립보드에 복사되었습니다.");
+      if (copyBtnTimer) clearTimeout(copyBtnTimer);
+      copyBtnTimer = setTimeout(() => { btn.textContent = orig; }, 1400);
+    };
+
+    fallbackCopy(answerText, onCopySuccess);
+  }
+
+  function fallbackCopy(text, callback) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      const ok = document.execCommand("copy");
+      if (ok) {
+        if (callback) callback();
+      } else if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(callback).catch(() => showToast("복사에 실패했습니다."));
+      } else {
+        showToast("복사에 실패했습니다.");
+      }
+    } catch (e) {
+      showToast("복사에 실패했습니다.");
+    }
+    document.body.removeChild(ta);
+  }
+
+  // 모든 모달 닫기 헬퍼 (ESC 및 바깥 클릭 공용)
+  function closeTopmostModal() {
+    const openModals = Array.from(document.querySelectorAll(".modal-overlay.open"));
+    if (openModals.length === 0) return false;
+    const topModal = openModals[openModals.length - 1];
+    topModal.classList.remove("open");
+    if (topModal === confirmModalEl) pendingConfirmCallback = null;
+    if (topModal === productManagerModalEl) editingProductName = null;
+    if (topModal === categoryManagerModalEl) editingCategoryName = null;
+    if (topModal === importModalEl) {
+      pendingImportData = null;
+      pendingImportCategories = null;
+      pendingImportProducts = null;
+      pendingImportProductColors = null;
+    }
+    return true;
+  }
+
+  // 모달 바깥 영역(overlay) 클릭 시 닫기
+  document.querySelectorAll(".modal-overlay").forEach(overlay => {
+    overlay.addEventListener("mousedown", e => {
+      if (e.target === overlay) {
+        overlay.classList.remove("open");
+        if (overlay === confirmModalEl) pendingConfirmCallback = null;
+        if (overlay === productManagerModalEl) editingProductName = null;
+        if (overlay === categoryManagerModalEl) editingCategoryName = null;
+        if (overlay === importModalEl) {
+          pendingImportData = null;
+          pendingImportCategories = null;
+          pendingImportProducts = null;
+          pendingImportProductColors = null;
+        }
+      }
+    });
+  });
+
+  // 키보드 단축키: ESC(모달 닫기 / 필터 초기화), ↑↓(질문 이동), Ctrl+Enter(답변 복사)
+  document.addEventListener("keydown", e => {
+    const hasOpenModal = document.querySelector(".modal-overlay.open") !== null;
+
+    if (e.key === "Escape") {
+      if (closeTopmostModal()) {
+        e.preventDefault();
+        return;
+      }
+      if (activeView === "consult" && hasActiveConsultFilter()) {
+        e.preventDefault();
+        resetConsultFilters();
+      } else if (activeView === "manage" && hasActiveManageFilter()) {
+        e.preventDefault();
+        resetManageFilters();
+      }
+      return;
+    }
+
+    if (hasOpenModal || activeView !== "consult") return;
+
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      copyAnswer();
+      return;
+    }
+
+    const activeTag = document.activeElement?.tagName;
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && activeTag !== "TEXTAREA" && activeTag !== "SELECT") {
+      const list = getFilteredConsultItems();
+      if (list.length === 0) return;
+      e.preventDefault();
+      const curIdx = list.findIndex(item => item.id === selectedId);
+      let nextIdx = 0;
+      if (e.key === "ArrowDown") {
+        nextIdx = curIdx === -1 ? 0 : Math.min(list.length - 1, curIdx + 1);
+      } else {
+        nextIdx = curIdx === -1 ? 0 : Math.max(0, curIdx - 1);
+      }
+      selectQuestion(list[nextIdx].id);
+      const selectedEl = questionListEl.querySelector(`.q-item[data-qid="${list[nextIdx].id}"]`);
+      selectedEl?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  });
+
+  // 엑셀 드래그 앤 드롭 이벤트
+  const dropzoneEl = $("excelDropzone");
+  if (dropzoneEl) {
+    dropzoneEl.addEventListener("dragover", e => {
+      e.preventDefault();
+      dropzoneEl.classList.add("dragover");
+    });
+    dropzoneEl.addEventListener("dragleave", () => dropzoneEl.classList.remove("dragover"));
+    dropzoneEl.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzoneEl.classList.remove("dragover");
+      const file = e.dataTransfer.files?.[0];
+      if (file) {
+        closeExcelManagerModal();
+        processExcelFile(file);
+      }
+    });
+  }
+
+  // 초기 렌더링 (저장된 HTML 재오픈 시에도 상담 탭이 기본 활성화되도록 보장)
+  switchView("consult");
+</script>
+
+</body>
+</html>
