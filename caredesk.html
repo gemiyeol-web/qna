@@ -1252,7 +1252,14 @@ html:root.desk-insets body::before {
 html:root.desk-insets:not(.care-mini){--rail:clamp(206px,15.5vw,242px)}
 @media(max-width:750px){html:root.desk-insets{--space:12px!important}}
 </style>
-</head>
+<style>
+@media(prefers-reduced-motion:no-preference){
+ html.care-moving #careRail{transition:width .24s cubic-bezier(.22,1,.36,1),padding .24s ease!important;overflow-x:hidden;white-space:nowrap}
+ html.care-moving body{transition:padding-left .24s cubic-bezier(.22,1,.36,1)!important}
+ html.care-moving:not(.care-mini) #careRail>:not(.care-brand){animation:careReveal .24s ease-out both}
+ @keyframes careReveal{from{opacity:.3;transform:translateX(-5px)}to{opacity:1;transform:none}}
+}
+</style></head>
 <body>
 
 <aside id="careRail" aria-label="케어데스크 메뉴">
@@ -4141,7 +4148,13 @@ function setCareRail(mini) {
   document.documentElement.classList.toggle('care-mini', mini);
   document.getElementById('careFold').setAttribute('aria-expanded', String(!mini));
 }
+let careMotionTimer;
 function toggleCareRail() {
+  const root=document.documentElement;
+  root.classList.add('care-moving');
+  clearTimeout(careMotionTimer);
+  careMotionTimer=setTimeout(()=>root.classList.remove('care-moving'),300);
+  void document.getElementById('careRail').offsetWidth;
   const mini = !document.documentElement.classList.contains('care-mini');
   setCareRail(mini);
   try { localStorage.setItem('care.rail.mini', mini ? '1' : '0'); } catch {}
