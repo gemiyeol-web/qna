@@ -1236,6 +1236,22 @@ table.qa-table tbody tr:hover,table.qa-table tbody tr.editing-row,table.qa-table
 }
 @media(max-height:620px){#careRail{padding-block:8px}.care-stats,.care-bottom small{display:none!important}}
 </style>
+<style id="desk-scroll-frame">
+/* The launcher reserves its bars on html. Only the fixed rail needs viewport offsets. */
+html:root.desk-insets {--space:14px!important}
+html:root.desk-insets body {
+  padding-block:var(--space)!important;
+  min-height:calc(100dvh - var(--host-top) - var(--host-bottom))!important;
+  box-sizing:border-box!important;
+}
+html:root.desk-insets body::before {
+  position:absolute!important;inset:var(--space)!important;
+  border:0!important;border-radius:28px!important;
+  box-shadow:inset 1px 1px 1px #ffffffa8,inset -1px -1px 1px #ffffff80,0 12px 34px #15253e12!important;
+}
+html:root.desk-insets:not(.care-mini){--rail:clamp(206px,15.5vw,242px)}
+@media(max-width:750px){html:root.desk-insets{--space:12px!important}}
+</style>
 </head>
 <body>
 
@@ -4140,6 +4156,7 @@ function fitCareWorkspace() {
   const top = host.getElementById('top-header')?.getBoundingClientRect().bottom ?? bounds.top;
   const bottom = host.getElementById('zalnet-utility-footer')?.getBoundingClientRect().top ?? bounds.bottom;
   const style = document.documentElement.style;
+  if(document.documentElement.classList.contains('desk-insets'))return;
   style.setProperty('--host-top', Math.min(90, Math.max(0, (top - bounds.top) / scale)) + 'px');
   style.setProperty('--host-bottom', Math.min(70, Math.max(0, (bounds.bottom - bottom) / scale)) + 'px');
 }
@@ -4151,5 +4168,21 @@ window.addEventListener('resize', fitCareWorkspace);
 window.addEventListener('load', fitCareWorkspace);
 if (window.frameElement) new ResizeObserver(fitCareWorkspace).observe(window.frameElement);
 </script>
-</body>
+<script>
+(()=>{
+  const root=document.documentElement;
+  function syncInsets(){
+    const hosted=!!document.getElementById('z-v70-child-pad');
+    root.classList.toggle('desk-insets',hosted);
+    if(!hosted)return;
+    const style=getComputedStyle(root);
+    root.style.setProperty('--host-top',style.paddingTop,'important');
+    root.style.setProperty('--host-bottom',style.paddingBottom,'important');
+  }
+  new MutationObserver(syncInsets).observe(document.head,{childList:true,subtree:true,characterData:true});
+  window.addEventListener('resize',syncInsets);
+  window.addEventListener('load',syncInsets);
+  syncInsets();
+})();
+</script></body>
 </html>
