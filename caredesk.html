@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<style>@layer deskNoLogo{html body :is(#zalnet-side-logo-dock,#zalnet-brand-logo-modal,#brand-logo-button,#btnLogoSlot,#zalnet-coupang-logo-modal){display:none!important}}</style>
+
 <style id="zalnet-series-v910-boot-guard-css">html.zalnet-v910-booting{background-color:#f8fafc}html.zalnet-v910-booting.zalnet-v910-boot-dark{background-color:#0b1120}html.zalnet-v910-booting body{opacity:0;pointer-events:none;animation:zalnetV910FailSafe 0.10s ease-out 0.72s forwards}html.zalnet-v910-revealing body{opacity:1;pointer-events:auto;transition:opacity 0.10s ease-out}@keyframes zalnetV910FailSafe{to{opacity:1;pointer-events:auto}}</style>
 <script id="zalnet-series-v910-boot-guard-js">
 (function() {
@@ -1029,24 +1029,24 @@ setTimeout(reveal, 700);
     .preview-a { color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* 토스트 알림 */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 200;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   </style>
 
 <style id="care-glass">
@@ -1223,7 +1223,7 @@ table.qa-table tbody tr:hover,table.qa-table tbody tr.editing-row,table.qa-table
 .modal{background:var(--card);max-height:100%;box-shadow:0 22px 64px #0a1f4830;overflow:auto}
 .modal .dropzone{background:var(--glass);border-color:var(--primary-border)}
 .modal .dropzone.dragover{background:var(--primary-light)}
-.toast{bottom:calc(26px + var(--host-bottom));max-width:90vw}
+
 .dark :is(.modal,.question-list,.answer-box,.table-card) :is([style*="color: #334155"],[style*="color: #64748b"],[style*="color:#0f172a"],.dropzone-title){color:var(--text)!important}
 @media(max-width:1150px){.care-keys{display:none}.qa-board{grid-template-columns:minmax(250px, .85fr) minmax(280px,1fr)}}
 @media(max-width:850px){.qa-board{grid-template-columns:1fr}.question-list{height:320px}.answer-box{min-height:310px}}
@@ -1392,7 +1392,7 @@ html:root:is(.care-mini,.cp-mini) body :is(#careRail,#cp-rail) .ld-theme button.
 html:root body :is(#careRail,#cp-rail) .ld-theme button.zalnet-theme-opt svg *{stroke:currentColor!important;fill:none!important}
 html:root body #careRail{--ld-tint:#c44308}
 html:root.dark body #careRail{--ld-tint:#ffc08f}
-html:root body #cp-rail{--ld-tint:var(--cp-blue)}
+
 html:root body #cp-rail :is(nav,.cp-admin) button[aria-current=page]{background:none!important;box-shadow:none!important;border-color:transparent!important}
 @media(prefers-reduced-motion:reduce){html:root body [data-lens]::after{transition:none!important}}
 </style><script>
@@ -1916,7 +1916,7 @@ function bindDeskTheme(host){
 </div>
 
 <!-- 토스트 메시지 -->
-<div class="toast" id="toastMsg"></div>
+
 
 <script id="mainAppScript">
   const STORAGE_KEY = "beurer_qa_dataset_v2_clean";
@@ -3958,7 +3958,7 @@ function bindDeskTheme(host){
   // HTML 자체 다운로드 (열린 모달과 토스트를 먼저 정리하고 안전하게 직렬화하여 저장)
   function downloadSelfHtml() {
     document.querySelectorAll(".modal-overlay.open").forEach(m => m.classList.remove("open"));
-    $("toastMsg")?.classList.remove("show");
+    document.getElementById('zd-notices')?.dispose?.();
 
     const safeJson = obj => JSON.stringify(obj, null, 4).replace(/<\//g, "<\\/");
     const serializedProducts = safeJson(productsData);
@@ -4310,7 +4310,7 @@ const DEFAULT_ACCENT_RGB = '245, 158, 11';
 const DEFAULT_ICON_BG = 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)';
 const DEFAULT_LIGHT_TEXT = '#b45309';
 const DEFAULT_DARK_TEXT = '#fbbf24';
-const APP_SVG_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="rgba(255,255,255,0.2)"/></svg>';
+
 const PALETTE_BY_HEX = {
 '#f97316': { iconBg: 'linear-gradient(135deg, #fb923c 0%, #ea580c 100%)', lightText: '#c2410c', darkText: '#fb923c' },
 '#0ea5e9': { iconBg: 'linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)', lightText: '#0369a1', darkText: '#38bdf8' },
@@ -4323,7 +4323,7 @@ const PALETTE_BY_HEX = {
 '#64748b': { iconBg: 'linear-gradient(135deg, #64748b 0%, #334155 100%)', lightText: '#334155', darkText: '#94a3b8' }
 };
 let launcherTheme = null;
-let scanTimer = null;
+
 function getSystemTheme() {
 return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
 }
@@ -4458,7 +4458,12 @@ if (window.frameElement) new ResizeObserver(fitCareWorkspace).observe(window.fra
     root.style.setProperty('--host-top',style.paddingTop,'important');
     root.style.setProperty('--host-bottom',style.paddingBottom,'important');
   }
-  new MutationObserver(syncInsets).observe(document.head,{childList:true,subtree:true,characterData:true});
+  // Only the host inset stylesheet can change the launcher offsets.
+let insetFrame=0;
+new MutationObserver(records=>{
+ if(insetFrame||!records.some(r=>r.target.id==='z-v70-child-pad'||r.target.parentElement?.id==='z-v70-child-pad'||[...r.addedNodes,...r.removedNodes].some(el=>el.id==='z-v70-child-pad')))return;
+ insetFrame=requestAnimationFrame(()=>{insetFrame=0;syncInsets()})
+}).observe(document.head,{childList:true,subtree:true,characterData:true});
   window.addEventListener('resize',syncInsets);
   window.addEventListener('load',syncInsets);
   syncInsets();
