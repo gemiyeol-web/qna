@@ -610,7 +610,6 @@ setTimeout(reveal, 700);
       padding: 22px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       min-height: 420px;
     }
     .answer-header {
@@ -618,25 +617,19 @@ setTimeout(reveal, 700);
       padding-bottom: 14px;
       margin-bottom: 16px;
     }
-    .answer-meta-row {
+    .answer-toolbar, .answer-meta-row, #answerActions:not([hidden]) {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .answer-toolbar {
+      position: sticky;
+      top: calc(var(--host-top, 0px) + 6px);
+      z-index: 2;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
     }
-    .answer-meta-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .answer-meta-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    #answerActions { margin-left: auto; }
     .answer-category, .answer-product {
       display: inline-flex;
       align-items: center;
@@ -664,17 +657,7 @@ setTimeout(reveal, 700);
       margin-top: 10px;
     }
     .answer-content { font-size: 0.94rem; color: #334155; white-space: pre-line; line-height: 1.75; }
-    .answer-footer {
-      margin-top: 22px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .manage-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
 
     /* 2. 질문 통합 관리 툴바 */
     .manage-toolbar {
@@ -1199,12 +1182,25 @@ body .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .q-item.selected{background:var(--lens);box-shadow:var(--glow),inset 3px 0 var(--z-accent,#f59e0b);border-color:var(--edge)}
 .q-text,.q-item.selected .q-text,.answer-title,.answer-content,.tile-title,.modal h3,.form-group label,.qa-table td,.preview-q{color:var(--text)}
 .q-text{overflow-wrap:anywhere;font-size:14px}
-.q-badges-row,.q-badges-left,.q-badges-right,.answer-meta-left,.answer-meta-row,.answer-footer,.modal-actions{flex-wrap:wrap}
+.q-badges-row,.q-badges-left,.q-badges-right,.modal-actions{flex-wrap:wrap}
 .answer-box{min-height:0;padding:clamp(16px,1.6vw,28px);overflow-wrap:anywhere}
-.answer-header,.answer-footer,.modal-actions{border-color:var(--border)}
+.answer-header,.modal-actions{border-color:var(--border)}
 .answer-title{font-size:clamp(18px,1.4vw,22px);letter-spacing:-.5px;line-height:1.45;margin-top:12px}
 .answer-content{font-size:15px;line-height:1.85}
-.answer-footer{gap:9px}
+.answer-toolbar{
+  margin:-6px -6px 0;padding:6px 8px 6px 12px;border-radius:18px;
+  background:var(--card);border:1px solid var(--edge);box-shadow:var(--glow);
+  backdrop-filter:blur(16px) saturate(140%);
+}
+.answer-meta-row{gap:6px;min-width:0}
+.answer-meta-row :is(.answer-product,.answer-category){min-width:0;height:auto;min-height:26px;padding:4px 9px;line-height:1.35}
+#answerActions .btn{white-space:nowrap;padding-inline:12px}
+#answerActions #copyBtn{width:110px}
+@media(max-width:1150px){
+  #answerActions{gap:5px}
+  #answerActions .btn{padding-inline:9px}
+}
+@media(max-height:440px){.answer-toolbar{position:static}}
 #copyBtn{min-height:38px;padding-inline:20px}
 body :is(.q-badge,.q-item.selected .q-badge,.answer-category,.copy-count-pill,.modal-copy-meta,.cat-modal-item,.preview-box){background:var(--glass);color:var(--muted);border-color:var(--border)}
 body :is(.fav-star-btn.active,.fav-star-btn:hover){color:var(--primary)}
@@ -1567,30 +1563,25 @@ html:is(.dark,.theme-dark,.zalnet-dark,[data-theme=dark]) #consultFilters{--find
     <div class="qa-board">
       <div class="question-list" id="questionList"></div>
       <div class="answer-box">
+        <div class="answer-toolbar">
+          <div class="answer-meta-row">
+            <span class="answer-product" id="ansProduct">공통</span>
+            <span class="answer-category" id="ansCategory">카테고리</span>
+            <span class="copy-count-pill" id="ansCopyCount" style="display:none;">복사 0회</span>
+            <button type="button" class="fav-star-btn" id="ansFavBtn" onclick="toggleCurrentFavorite()" title="즐겨찾기 고정/해제" style="display:none;">☆</button>
+          </div>
+          <div id="answerActions" role="group" aria-label="문의 관리" hidden>
+            <button type="button" class="btn btn-outline" onclick="openModal('edit')">수정</button>
+            <button type="button" class="btn btn-danger" onclick="deleteCurrentQA()">삭제</button>
+            <button type="button" class="btn btn-primary" id="copyBtn" onclick="copyAnswer()" aria-keyshortcuts="Control+Enter">답변 복사하기</button>
+          </div>
+        </div>
         <div>
           <div class="answer-header">
-            <div class="answer-meta-row">
-              <div class="answer-meta-left">
-                <span class="answer-product" id="ansProduct">공통</span>
-                <span class="answer-category" id="ansCategory">카테고리</span>
-              </div>
-              <div class="answer-meta-right">
-                <span class="copy-count-pill" id="ansCopyCount" style="display:none;">복사 0회</span>
-                <button type="button" class="fav-star-btn" id="ansFavBtn" onclick="toggleCurrentFavorite()" title="즐겨찾기 고정/해제" style="display:none;">☆</button>
-              </div>
-            </div>
             <h2 class="answer-title" id="ansTitle">질문을 선택해 주세요</h2>
             <div class="answer-tags" id="ansTags"></div>
           </div>
           <div class="answer-content" id="ansContent"></div>
-        </div>
-        <div class="answer-footer">
-          <div class="manage-btns">
-
-            <button class="btn btn-outline" onclick="openModal('edit')">수정</button>
-            <button class="btn btn-danger" onclick="deleteCurrentQA()">삭제</button>
-          </div>
-          <button class="btn btn-primary" id="copyBtn" onclick="copyAnswer()">답변 복사하기</button>
         </div>
       </div>
     </div>
@@ -3362,6 +3353,7 @@ html:is(.dark,.theme-dark,.zalnet-dark,[data-theme=dark]) #consultFilters{--find
     const ansProdEl = $("ansProduct");
     const ansFavBtn = $("ansFavBtn");
     const ansCopyCount = $("ansCopyCount");
+    $("answerActions").hidden = !item;
     const keyword = searchInputEl.value.trim();
 
     if (!item) {
