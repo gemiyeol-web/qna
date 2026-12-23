@@ -1,0 +1,15 @@
+
+/* The launcher reserves its bars on html. Only the fixed rail needs viewport offsets. */
+html:root.desk-insets {--space:14px!important}
+html:root.desk-insets body {
+  padding-block:var(--space)!important;
+  min-height:calc(100dvh - var(--host-top) - var(--host-bottom))!important;
+  box-sizing:border-box!important;
+}
+html:root.desk-insets body::before {
+  position:absolute!important;inset:var(--space)!important;
+  border:0!important;border-radius:28px!important;
+  box-shadow:inset 1px 1px 1px #ffffffa8,inset -1px -1px 1px #ffffff80,0 12px 34px #15253e12!important;
+}
+html:root.desk-insets:not(.care-mini){--rail:clamp(206px,15.5vw,242px)}
+@media(max-width:750px){html:root.desk-insets{--space:12px!important}}

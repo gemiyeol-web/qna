@@ -1,0 +1,7 @@
+
+@media(prefers-reduced-motion:no-preference){
+ html.care-moving #careRail{transition:width .24s cubic-bezier(.22,1,.36,1),padding .24s ease!important;overflow-x:hidden;white-space:nowrap}
+ html.care-moving body{transition:padding-left .24s cubic-bezier(.22,1,.36,1)!important}
+ html.care-moving:not(.care-mini) #careRail>:not(.care-brand){animation:careReveal .24s ease-out both}
+ @keyframes careReveal{from{opacity:.3;transform:translateX(-5px)}to{opacity:1;transform:none}}
+}

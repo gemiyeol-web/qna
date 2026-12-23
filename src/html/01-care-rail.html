@@ -1,0 +1,169 @@
+</style>
+</head>
+<body>
+
+<aside id="careRail" aria-label="케어데스크 메뉴">
+  <div class="care-brand"><b>Care<span>Desk</span></b>
+    <button id="careFold" aria-label="사이드바 접기 또는 펼치기" title="사이드바 접기 또는 펼치기" onclick="toggleCareRail()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </div>
+  <small>워크스페이스</small>
+  <button id="tabBtnConsult" class="active" title="상담 조회" onclick="switchView('consult')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 9h8M8 13h5"/></svg><span>상담 조회</span><output id="totalCountBadge1"></output></button>
+  
+  <button id="findCare" title="상담 검색" onclick="setCareRail(false);$('searchInput').focus()"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
+<div class="controls" id="consultFilters">
+      <div class="search-row">
+        <div class="product-filter-group">
+          <select aria-label="제품" id="consultProductSelect" class="product-select" onchange="setProductFilter(this.value)">
+            <option value="전체">전체 제품 카테고리</option>
+          </select>
+        </div>
+
+        
+
+        <select id="consultSortSelect" class="sort-select" onchange="setConsultSort(this.value)" title="정렬 기준 선택">
+          <option value="fav_default">즐겨찾기 우선</option>
+          <option value="most_copied">자주 복사한 순</option>
+          <option value="recent">최신 등록순</option>
+        </select>
+
+        <label for="searchInput" class="desk-find-title">상담 검색</label>
+        <div class="search-input-wrap desk-find"><svg class="desk-find-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            aria-label="상담 검색" placeholder="질문·답변·제품·태그 검색"
+            onclick="handleSearchClick('consult')"
+            oninput="handleSearchInput('consult')"
+          >
+          <button type="button" class="search-clear-btn" aria-label="검색어 지우기" id="clearSearchBtnConsult" onclick="clearSearch('consult')">
+            ✕
+          </button>
+        </div>
+
+        <div class="filter-actions"><button type="button" class="btn-fav-filter" id="favOnlyBtn" onclick="toggleFavoriteOnlyFilter()" title="즐겨찾기한 질문만 모아보기">
+          ☆ 즐겨찾기
+        </button><button type="button" class="btn-reset-filter" id="consultResetFilterBtn" onclick="resetConsultFilters()" disabled title="적용된 모든 필터와 검색어를 초기화합니다 (ESC)">
+          ↺ 초기화
+        </button></div>
+      </div>
+
+      <!-- 인기 해시태그 한 줄 꽉 채우기 + 더보기 접기/펼치기 바 -->
+      <div class="popular-tags-bar" id="popularTagsBar"></div>
+
+      <!-- 문의 카테고리 탭 -->
+      <div class="category-bar">
+        <div class="category-tabs" id="categoryTabs"></div><button onclick="openCategoryManagerModal()" title="문의 유형 추가·수정" aria-label="문의 유형 추가·수정">＋</button>
+      </div>
+    </div>
+<div class="care-bottom">
+    <small>업무 현황</small>
+    <div class="care-stats">
+      <div><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l3 6 6 1-4.5 4.5 1 6-5.5-3-5.5 3 1-6L3 10l6-1z"/></svg>즐겨찾기 <b id="careStars"></b></div>
+      <div><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9h11v12H9zM15 6V3H4v12h2"/></svg>누적 복사 <b id="careCopies"></b></div>
+    </div>
+    <button id="tabBtnManage" title="질문 관리" onclick="switchView('manage')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg><span>질문 관리</span></button>
+    <button id="tabBtnStorage" title="설정" onclick="switchView('storage')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M8 4v6m8 4v6"/></svg><span>설정</span></button>
+    <div class="care-themes" role="group" aria-label="테마">
+      <button class="zalnet-theme-opt" title="런처와 연동" data-theme-pref="sync" onclick="setZalnetAppThemePref('sync')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM12 17v4m-4 0h8"/></svg></button>
+      <button class="zalnet-theme-opt" title="라이트" data-theme-pref="light" onclick="setZalnetAppThemePref('light')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg></button>
+      <button class="zalnet-theme-opt" title="다크" data-theme-pref="dark" onclick="setZalnetAppThemePref('dark')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/></svg></button>
+    </div>
+  </div>
+</aside>
+<div class="container">
+  <div class="care-heading">
+    <h1 id="careTitle">상담 조회</h1>
+    <span class="care-keys"><kbd>↑ ↓</kbd> 질문 이동　<kbd>Ctrl + Enter</kbd> 답변 복사　<kbd>Esc</kbd> 필터 초기화</span>
+    <button class="btn btn-primary" hidden id="careAdd" onclick="openModal('add')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>새 질문 등록</button>
+  </div>
+  <!-- 숨김 파일 업로드 인풋 -->
+  <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" onchange="handleJsonFileSelect(event)">
+  <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="handleExcelFileSelect(event)">
+
+  <!-- [뷰 1] 상담 조회 화면 -->
+  <section class="view-section active" id="viewConsult">
+    
+
+    <div class="qa-board">
+      <div class="question-list" id="questionList"></div>
+      <div class="answer-box">
+        <div>
+          <div class="answer-header">
+            <div class="answer-meta-row">
+              <div class="answer-meta-left">
+                <span class="answer-product" id="ansProduct">공통</span>
+                <span class="answer-category" id="ansCategory">카테고리</span>
+              </div>
+              <div class="answer-meta-right">
+                <span class="copy-count-pill" id="ansCopyCount" style="display:none;">복사 0회</span>
+                <button type="button" class="fav-star-btn" id="ansFavBtn" onclick="toggleCurrentFavorite()" title="즐겨찾기 고정/해제" style="display:none;">☆</button>
+              </div>
+            </div>
+            <h2 class="answer-title" id="ansTitle">질문을 선택해 주세요</h2>
+            <div class="answer-tags" id="ansTags"></div>
+          </div>
+          <div class="answer-content" id="ansContent"></div>
+        </div>
+        <div class="answer-footer">
+          <div class="manage-btns">
+
+            <button class="btn btn-outline" onclick="openModal('edit')">수정</button>
+            <button class="btn btn-danger" onclick="deleteCurrentQA()">삭제</button>
+          </div>
+          <button class="btn btn-primary" id="copyBtn" onclick="copyAnswer()">답변 복사하기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- [뷰 2] 질문 통합 관리 페이지 -->
+  <section class="view-section" id="viewManage">
+    <div class="manage-toolbar">
+      <div class="toolbar-left">
+        <select id="manageProductFilter" class="filter-select" onchange="onManageFilterChange()">
+          <option value="전체">전체 제품 카테고리</option>
+        </select>
+        <select id="manageCategoryFilter" class="filter-select" onchange="onManageFilterChange()">
+          <option value="전체">전체 문의 카테고리</option>
+        </select>
+        <div class="search-input-wrap" style="min-width: 240px;">
+          <input
+            type="text"
+            id="manageSearchInput"
+            class="search-input"
+            placeholder="질문, 답변, 제품, #태그 검색..."
+            onclick="handleSearchClick('manage')"
+            oninput="handleSearchInput('manage')"
+          >
+          <button type="button" class="search-clear-btn" id="clearSearchBtnManage" onclick="clearSearch('manage')">
+            ✕ 지우기
+          </button>
+        </div>
+        <button type="button" class="btn-reset-filter" id="manageResetFilterBtn" onclick="resetManageFilters()" disabled title="관리 탭 필터 초기화 (체크박스 선택 유지)">
+          ↺ 필터 초기화
+        </button>
+      </div>
+      <div class="toolbar-right">
+        <span style="font-size:0.84rem; color:var(--muted);" id="selectedCountLabel">선택 0개</span>
+        <button class="btn btn-indigo btn-sm" onclick="openBulkProductModal()">제품 카테고리 일괄 변경</button>
+        <button class="btn btn-outline btn-sm" onclick="openBulkCategoryModal()">문의 카테고리 일괄 변경</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteSelectedQAs()">선택 일괄 삭제</button>
+
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="qa-table">
+          <thead>
+            <tr>
+              <th class="col-check"><input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)"></th>
+              <th class="col-no">번호·고정</th>
+              <th class="col-cat">제품 / 문의 카테고리 / 태그</th>
+              <th class="col-q">질문 내용</th>
+              <th class="col-a">답변 내용</th>
+              <th class="col-actions">관리</th>
+            </tr>
+          </thead>
+          

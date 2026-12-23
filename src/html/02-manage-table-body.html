@@ -1,0 +1,197 @@
+<tbody id="manageTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- [뷰 3] 설정 -->
+  <section class="view-section" id="viewStorage">
+    <div class="settings-menu-grid">
+      <button type="button" class="settings-tile" onclick="openProductManagerModal()">
+        <div class="tile-left">
+          <div class="tile-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10"/></svg></div>
+          <div>
+            <div class="tile-title">제품 카테고리 및 색상 관리</div>
+            <div class="tile-sub" id="tileSubProducts">현재 7개 제품 카테고리 설정됨</div>
+          </div>
+        </div>
+        <span class="tile-arrow">›</span>
+      </button>
+
+      <button type="button" class="settings-tile" onclick="openCategoryManagerModal()">
+        <div class="tile-left">
+          <div class="tile-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg></div>
+          <div>
+            <div class="tile-title">문의 카테고리 관리</div>
+            <div class="tile-sub" id="tileSubCategories">현재 0개 문의 카테고리 설정됨</div>
+          </div>
+        </div>
+        <span class="tile-arrow">›</span>
+      </button>
+
+      <button type="button" class="settings-tile" onclick="openExcelManagerModal()">
+        <div class="tile-left">
+          <div class="tile-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 11l5 6m0-6-5 6"/></svg></div>
+          <div>
+            <div class="tile-title">엑셀 업로드 · 다운로드</div>
+            <div class="tile-sub">엑셀 일괄 등록, 내려받기 및 양식</div>
+          </div>
+        </div>
+        <span class="tile-arrow">›</span>
+      </button>
+
+      <button type="button" class="settings-tile" onclick="openBackupManagerModal()">
+        <div class="tile-left">
+          <div class="tile-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v4H4zM6 9v11h12V9M10 13h4"/></svg></div>
+          <div>
+            <div class="tile-title">백업 저장 · 복원 (.json)</div>
+            <div class="tile-sub">전체 데이터 및 색상·즐겨찾기 백업</div>
+          </div>
+        </div>
+        <span class="tile-arrow">›</span>
+      </button>
+
+      <button type="button" class="settings-tile" onclick="openHtmlSaveModal()">
+        <div class="tile-left">
+          <div class="tile-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></svg></div>
+          <div>
+            <div class="tile-title">HTML 파일로 바로 저장</div>
+            <div class="tile-sub">현재 데이터가 내장된 프로그램 저장</div>
+          </div>
+        </div>
+        <span class="tile-arrow">›</span>
+      </button>
+
+      <button type="button" class="settings-tile danger-tile" onclick="resetDefaultData()">
+        <div class="tile-left">
+          <div class="tile-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></div>
+          <div>
+            <div class="tile-title">질문 데이터 초기화</div>
+            <div class="tile-sub">질문 비우기 (기본 제품 7종 유지)</div>
+          </div>
+        </div>
+        <span class="tile-arrow">›</span>
+      </button>
+    </div>
+  </section>
+</div>
+
+<!-- 질문 추가/수정 모달 -->
+<div class="modal-overlay" id="qaModal">
+  <div class="modal">
+    <h3 id="modalTitle">새 질문 등록</h3>
+    <div class="form-row-2">
+      <div class="form-group">
+        <label for="inputProduct">제품 카테고리 (선택·직접 입력)</label>
+        <div class="input-with-btn">
+          <input type="text" id="inputProduct" list="productOptions" class="form-control" placeholder="예: 전기요, 공통">
+          <button type="button" class="btn btn-indigo btn-sm" onclick="openProductManagerModal()">편집</button>
+        </div>
+        <datalist id="productOptions"></datalist>
+      </div>
+      <div class="form-group">
+        <label for="inputCategory">문의 카테고리 (선택·직접 입력)</label>
+        <div class="input-with-btn">
+          <input type="text" id="inputCategory" list="categoryOptions" class="form-control" placeholder="예: 조절기·AS·구매">
+          <button type="button" class="btn btn-outline btn-sm" onclick="openCategoryManagerModal()">편집</button>
+        </div>
+        <datalist id="categoryOptions"></datalist>
+      </div>
+    </div>
+    <div class="quick-model-chips" id="modalQuickModelChips" style="margin-top: -4px; margin-bottom: 12px;"></div>
+    <div class="form-group">
+      <label for="inputQuestion">질문 내용</label>
+      <input type="text" id="inputQuestion" class="form-control" placeholder="고객 질문을 입력하세요">
+    </div>
+    <div class="form-group">
+      <label for="inputTags">해시태그 (쉼표 또는 띄어쓰기로 구분 입력)</label>
+      <input type="text" id="inputTags" class="form-control" placeholder="예: 점멸, 에러, 세탁주의, 온도조절">
+    </div>
+    <div class="form-group">
+      <label for="inputAnswer">답변 내용</label>
+      <textarea id="inputAnswer" class="form-control" placeholder="상담 답변을 입력하세요"></textarea>
+    </div>
+    <div class="modal-copy-meta" id="modalCopyMeta">
+      <span>📋 현재 누적 복사 횟수: <strong id="modalCopyCountText">0회</strong></span>
+      <button type="button" class="btn btn-danger btn-sm" id="modalResetCopyBtn" onclick="resetEditingCopyCount()">↺ 복사 횟수 초기화</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" onclick="saveQA()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 제품 카테고리 및 고유 색상(RGB) 관리 전용 모달 -->
+<div class="modal-overlay" id="productManagerModal">
+  <div class="modal modal-lg">
+    <h3>제품 카테고리 및 색상(RGB) 관리</h3>
+    <p class="modal-desc">새 제품 카테고리를 추가하면 서로 다른 색상이 자동 배정됩니다. 컬러 피커를 누르거나 <b>RGB(234, 88, 12)</b> 또는 <b>#EA580C</b> 형식으로 색상을 직접 입력할 수도 있습니다.</p>
+    <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center;">
+      <input
+        type="text"
+        id="modalNewProductInput"
+        class="form-control"
+        style="flex:1; min-width:180px;"
+        placeholder="새 제품 카테고리 이름 입력..."
+        onkeydown="if(event.key==='Enter'){ event.preventDefault(); addProductFromModal(); }"
+      >
+      <div class="color-picker-wrap">
+        <input type="color" id="modalNewProductPicker" class="color-swatch-input" value="#ea580c" oninput="syncNewProductColorFromPicker(this.value)" title="색상 선택">
+        <input type="text" id="modalNewProductRgb" class="rgb-text-input" placeholder="자동 색상 (또는 RGB 입력)" oninput="syncNewProductColorFromText(this.value)">
+        <button type="button" class="btn btn-outline btn-sm" onclick="assignRandomColorToNewProductInput()" title="자동 추천 색상 받기">🎲 자동색상</button>
+      </div>
+      <button class="btn btn-primary" onclick="addProductFromModal()">+ 추가</button>
+    </div>
+    <div class="cat-modal-list" id="productModalList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeProductManagerModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 문의 카테고리 추가/수정/삭제 전용 모달 -->
+<div class="modal-overlay" id="categoryManagerModal">
+  <div class="modal">
+    <h3>문의 카테고리 추가 · 수정 · 삭제</h3>
+    <p class="modal-desc">새 문의 카테고리를 추가하거나 기존 이름을 수정·삭제할 수 있습니다. 이름을 수정하면 소속된 질문들의 카테고리도 함께 변경됩니다.</p>
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <input
+        type="text"
+        id="modalNewCategoryInput"
+        class="form-control"
+        placeholder="추가할 새 문의 카테고리 이름 입력..."
+        onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCategoryFromModal(); }"
+      >
+      <button class="btn btn-primary" onclick="addCategoryFromModal()">+ 추가</button>
+    </div>
+    <div class="cat-modal-list" id="categoryModalList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeCategoryManagerModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 설정: 엑셀 일괄 업로드·다운로드 전용 모달 -->
+<div class="modal-overlay" id="excelManagerModal">
+  <div class="modal">
+    <h3>엑셀(.xlsx, .xls, .csv) 업로드 · 다운로드</h3>
+    <p class="modal-desc">엑셀 파일의 열 이름이 <b>[제품 카테고리, 카테고리, 질문, 답변, 해시태그]</b>(생략 가능)로 되어 있으면 자동으로 인식하여 일괄 등록합니다.</p>
+    <div class="dropzone" id="excelDropzone" onclick="triggerFileInput('excelFileInput')">
+      <div class="dropzone-title">엑셀 파일을 이곳에 끌어다 놓거나 클릭하여 업로드하세요</div>
+      <div class="dropzone-sub">업로드 시 미리보기 창에서 [기존 목록에 병합] 또는 [전체 덮어쓰기]를 선택할 수 있습니다.</div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="triggerFileInput('excelFileInput')">엑셀 파일 선택 업로드</button>
+        <button class="btn btn-secondary" onclick="exportToExcel()">📥 현재 데이터 엑셀 다운로드</button>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="downloadExcelTemplate()">📄 업로드 양식 받기</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeExcelManagerModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 설정: 백업 저장·복원 전용 모달 -->
