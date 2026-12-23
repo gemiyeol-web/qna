@@ -88,30 +88,25 @@
     <div class="qa-board">
       <div class="question-list" id="questionList"></div>
       <div class="answer-box">
+        <div class="answer-toolbar">
+          <div class="answer-meta-row">
+            <span class="answer-product" id="ansProduct">공통</span>
+            <span class="answer-category" id="ansCategory">카테고리</span>
+            <span class="copy-count-pill" id="ansCopyCount" style="display:none;">복사 0회</span>
+            <button type="button" class="fav-star-btn" id="ansFavBtn" onclick="toggleCurrentFavorite()" title="즐겨찾기 고정/해제" style="display:none;">☆</button>
+          </div>
+          <div id="answerActions" role="group" aria-label="문의 관리" hidden>
+            <button type="button" class="btn btn-outline" onclick="openModal('edit')">수정</button>
+            <button type="button" class="btn btn-danger" onclick="deleteCurrentQA()">삭제</button>
+            <button type="button" class="btn btn-primary" id="copyBtn" onclick="copyAnswer()" aria-keyshortcuts="Control+Enter">답변 복사하기</button>
+          </div>
+        </div>
         <div>
           <div class="answer-header">
-            <div class="answer-meta-row">
-              <div class="answer-meta-left">
-                <span class="answer-product" id="ansProduct">공통</span>
-                <span class="answer-category" id="ansCategory">카테고리</span>
-              </div>
-              <div class="answer-meta-right">
-                <span class="copy-count-pill" id="ansCopyCount" style="display:none;">복사 0회</span>
-                <button type="button" class="fav-star-btn" id="ansFavBtn" onclick="toggleCurrentFavorite()" title="즐겨찾기 고정/해제" style="display:none;">☆</button>
-              </div>
-            </div>
             <h2 class="answer-title" id="ansTitle">질문을 선택해 주세요</h2>
             <div class="answer-tags" id="ansTags"></div>
           </div>
           <div class="answer-content" id="ansContent"></div>
-        </div>
-        <div class="answer-footer">
-          <div class="manage-btns">
-
-            <button class="btn btn-outline" onclick="openModal('edit')">수정</button>
-            <button class="btn btn-danger" onclick="deleteCurrentQA()">삭제</button>
-          </div>
-          <button class="btn btn-primary" id="copyBtn" onclick="copyAnswer()">답변 복사하기</button>
         </div>
       </div>
     </div>

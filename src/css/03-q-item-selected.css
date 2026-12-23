@@ -75,7 +75,6 @@
       padding: 22px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       min-height: 420px;
     }
     .answer-header {
@@ -83,25 +82,19 @@
       padding-bottom: 14px;
       margin-bottom: 16px;
     }
-    .answer-meta-row {
+    .answer-toolbar, .answer-meta-row, #answerActions:not([hidden]) {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .answer-toolbar {
+      position: sticky;
+      top: calc(var(--host-top, 0px) + 6px);
+      z-index: 2;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
     }
-    .answer-meta-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .answer-meta-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    #answerActions { margin-left: auto; }
     .answer-category, .answer-product {
       display: inline-flex;
       align-items: center;
@@ -129,17 +122,7 @@
       margin-top: 10px;
     }
     .answer-content { font-size: 0.94rem; color: #334155; white-space: pre-line; line-height: 1.75; }
-    .answer-footer {
-      margin-top: 22px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .manage-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
 
     /* 2. 질문 통합 관리 툴바 */
     .manage-toolbar {

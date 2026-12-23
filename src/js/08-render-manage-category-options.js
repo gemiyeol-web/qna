@@ -273,6 +273,7 @@ function renderManageCategoryOptions(categoriesWithAll) {
     const ansProdEl = $("ansProduct");
     const ansFavBtn = $("ansFavBtn");
     const ansCopyCount = $("ansCopyCount");
+    $("answerActions").hidden = !item;
     const keyword = searchInputEl.value.trim();
 
     if (!item) {
