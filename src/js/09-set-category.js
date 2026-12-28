@@ -22,7 +22,7 @@ function setCategory(cat) {
 
   function renderManageTable() {
     const tbody = $("manageTableBody");
-    if (!tbody) return;
+    if (!tbody || activeView !== "manage") return;
     const filtered = getFilteredManageItems();
 
     const validIds = new Set(qaData.map(d => d.id));
@@ -30,13 +30,14 @@ function setCategory(cat) {
     updateSelectionUI(filtered);
 
     if (filtered.length === 0) {
+      deskRows.clear(tbody);
       tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 36px; color: var(--muted);">조건에 맞는 질문 데이터가 없습니다. 새 질문 등록 또는 설정에서 데이터를 추가할 수 있습니다.</td></tr>`;
       return;
     }
 
     const manageKw = (manageSearchInputEl?.value || "").trim();
 
-    tbody.innerHTML = filtered.map((item, idx) => {
+    deskRows.render(tbody,filtered,(item, idx) => {
       const isEditing = inlineEditingId === item.id;
       const isChecked = selectedIds.has(item.id);
       const itemTags = item.tags || [];
@@ -100,12 +101,16 @@ function setCategory(cat) {
           </td>
         </tr>
       `;
-    }).join("");
+    },76);
   }
 
   function startInlineEdit(id) {
     inlineEditingId = id;
     renderManageTable();
+    if (!document.getElementById("inlineQ_"+id)) {
+      const index=getFilteredManageItems().findIndex(item=>item.id===id);
+      if(index>=0) deskRows.at($("manageTableBody"),index);
+    }
     $(`inlineQ_${id}`)?.focus();
   }
 
