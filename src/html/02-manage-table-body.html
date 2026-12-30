@@ -62,16 +62,7 @@
         <span class="tile-arrow">›</span>
       </button>
 
-      <button type="button" class="settings-tile danger-tile" onclick="resetDefaultData()">
-        <div class="tile-left">
-          <div class="tile-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></div>
-          <div>
-            <div class="tile-title">질문 데이터 초기화</div>
-            <div class="tile-sub">질문 비우기 (기본 제품 7종 유지)</div>
-          </div>
-        </div>
-        <span class="tile-arrow">›</span>
-      </button>
+      <div class="desk-reset-row"><span>질문 및 답변 · 기본 제품 7종 유지</span><button type="button" data-desk-reset="data" onclick="resetDefaultData()">데이터 초기화</button></div>
     </div>
   </section>
 </div>
@@ -113,7 +104,7 @@
     </div>
     <div class="modal-copy-meta" id="modalCopyMeta">
       <span>📋 현재 누적 복사 횟수: <strong id="modalCopyCountText">0회</strong></span>
-      <button type="button" class="btn btn-danger btn-sm" id="modalResetCopyBtn" onclick="resetEditingCopyCount()">↺ 복사 횟수 초기화</button>
+      <button data-desk-reset="data" title="복사 횟수 초기화" type="button" class="btn btn-danger btn-sm" id="modalResetCopyBtn" onclick="resetEditingCopyCount()">데이터 초기화</button>
     </div>
     <div class="modal-actions">
       <button class="btn btn-outline" onclick="closeModal()">취소</button>

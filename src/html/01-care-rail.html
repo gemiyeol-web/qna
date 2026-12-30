@@ -43,9 +43,7 @@
 
         <div class="filter-actions"><button type="button" class="btn-fav-filter" id="favOnlyBtn" onclick="toggleFavoriteOnlyFilter()" title="즐겨찾기한 질문만 모아보기">
           ☆ 즐겨찾기
-        </button><button type="button" class="btn-reset-filter" id="consultResetFilterBtn" onclick="resetConsultFilters()" disabled title="적용된 모든 필터와 검색어를 초기화합니다 (ESC)">
-          ↺ 초기화
-        </button></div>
+        </button><button data-desk-reset="filter" type="button" class="btn-reset-filter" id="consultResetFilterBtn" onclick="resetConsultFilters()" disabled title="적용된 모든 필터와 검색어를 초기화합니다 (ESC)">필터 초기화</button></div>
       </div>
 
       <!-- 인기 해시태그 한 줄 꽉 채우기 + 더보기 접기/펼치기 바 -->
@@ -135,9 +133,7 @@
             ✕ 지우기
           </button>
         </div>
-        <button type="button" class="btn-reset-filter" id="manageResetFilterBtn" onclick="resetManageFilters()" disabled title="관리 탭 필터 초기화 (체크박스 선택 유지)">
-          ↺ 필터 초기화
-        </button>
+        <button data-desk-reset="filter" type="button" class="btn-reset-filter" id="manageResetFilterBtn" onclick="resetManageFilters()" disabled title="관리 탭 필터 초기화 (체크박스 선택 유지)">필터 초기화</button>
       </div>
       <div class="toolbar-right">
         <span style="font-size:0.84rem; color:var(--muted);" id="selectedCountLabel">선택 0개</span>

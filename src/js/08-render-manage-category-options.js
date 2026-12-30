@@ -228,9 +228,7 @@ function renderManageCategoryOptions(categoriesWithAll) {
                 🔍 전체 제품·카테고리에서 '${escapeHtml(keyword)}' 다시 검색
               </button>
             ` : ""}
-            <button type="button" class="btn btn-outline btn-sm" onclick="resetConsultFilters()">
-              ↺ 모든 필터 초기화
-            </button>
+            <button data-desk-reset="filter" title="모든 필터 초기화" type="button" class="btn btn-outline btn-sm" onclick="resetConsultFilters()">필터 초기화</button>
           </div>
         </div>
       `;

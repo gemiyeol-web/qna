@@ -111,7 +111,7 @@ function updateModalCopyMetaUI(count) {
     openConfirmModal(
       "질문 데이터 비우기",
       "현재 등록된 모든 질문·답변과 문의 카테고리를 비우고, 제품 카테고리 목록과 색상은 기본 7종(전기요, 전기담요, 히팅패드, 풋워머, 메디컬, 가습기, 전동칫솔)으로 초기화할까요?",
-      "초기화 실행",
+      "데이터 초기화",
       () => {
         qaData = [];
         categoriesData = [];
