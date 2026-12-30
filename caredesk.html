@@ -1,6 +1,53 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<style id="desk-reset-controls">/* Shared reset controls. Keep hidden/disabled behavior in the owning app. */
+@layer deskReset {
+  :root {
+    --reset-glass:linear-gradient(155deg,#ffffffed,#eef6ffb8);
+    --reset-edge:#ffffffde;
+    --reset-filter:#175ab3;
+    --reset-data:#be2443;
+    --reset-form:#384f70;
+  }
+  :root:is(.dark,.theme-dark,.zalnet-dark,[data-theme="dark"],:has(>body:is(.dark,.zalnet-dark,[data-theme="dark"]))) {
+    --reset-glass:linear-gradient(155deg,#384f6ff0,#22334de8);
+    --reset-edge:#ffffff42;
+    --reset-filter:#9ecbff;
+    --reset-data:#ffacba;
+    --reset-form:#e1edff;
+  }
+  button[data-desk-reset] {
+    --reset-color:var(--reset-form);
+    box-sizing:border-box!important;
+    width:auto!important; min-width:max-content!important; max-width:none!important;
+    height:34px!important; min-height:34px!important; max-height:none!important;
+    padding:0 12px!important; gap:0!important;
+    align-items:center!important; justify-content:center!important;
+    border:1px solid var(--reset-edge)!important; border-radius:999px!important;
+    background:var(--reset-glass)!important;
+    color:var(--reset-color)!important; -webkit-text-fill-color:currentColor!important;
+    box-shadow:inset 0 1px 1px #ffffff30,0 2px 6px #14356816!important;
+    font:650 12px/1.25 Pretendard,"Malgun Gothic",sans-serif!important;
+    text-align:center!important; white-space:nowrap!important; text-decoration:none!important;letter-spacing:-.2px!important;
+    cursor:pointer!important; transform:none!important;transition:box-shadow .16s,border-color .16s!important;
+  }
+  button[data-desk-reset="filter"] {--reset-color:var(--reset-filter)}
+  button[data-desk-reset="data"] {--reset-color:var(--reset-data)}
+  button[data-desk-reset]::before {
+    content:""!important;position:static!important;display:inline-block!important;
+    width:14px!important;height:14px!important;vertical-align:-2px!important;
+    margin:0 5px 0 0!important;background:currentColor!important;opacity:1!important;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='M3 11a9 9 0 1 1 2.6 7M3 4v7h7'/%3E%3C/svg%3E") center/contain no-repeat!important;
+  }
+  button[data-desk-reset]:enabled:hover {border-color:color-mix(in srgb,currentColor 40%,transparent)!important;box-shadow:inset 0 0 0 30px color-mix(in srgb,currentColor 6%,transparent),0 3px 8px #1435681a!important}
+  button[data-desk-reset]:focus-visible {outline:2px solid currentColor!important;outline-offset:2px!important}
+  button[data-desk-reset]:disabled {opacity:.54!important;cursor:default!important;box-shadow:none!important}
+  .desk-reset-row {display:flex!important;flex-flow:row wrap!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;width:100%!important;font-size:12px!important;font-weight:600!important}
+  .desk-reset-row+.desk-reset-row {border-top:1px solid #7896b52e!important;padding-top:6px!important}
+}
+</style>
+
 
 <style id="zalnet-series-v910-boot-guard-css">html.zalnet-v910-booting{background-color:#f8fafc}html.zalnet-v910-booting.zalnet-v910-boot-dark{background-color:#0b1120}html.zalnet-v910-booting body{opacity:0;pointer-events:none;animation:zalnetV910FailSafe 0.10s ease-out 0.72s forwards}html.zalnet-v910-revealing body{opacity:1;pointer-events:auto;transition:opacity 0.10s ease-out}@keyframes zalnetV910FailSafe{to{opacity:1;pointer-events:auto}}</style>
 <script id="zalnet-series-v910-boot-guard-js">
@@ -1657,9 +1704,7 @@ html:is(.dark,.theme-dark,.zalnet-dark,[data-theme=dark]) #consultFilters{--find
 
         <div class="filter-actions"><button type="button" class="btn-fav-filter" id="favOnlyBtn" onclick="toggleFavoriteOnlyFilter()" title="즐겨찾기한 질문만 모아보기">
           ☆ 즐겨찾기
-        </button><button type="button" class="btn-reset-filter" id="consultResetFilterBtn" onclick="resetConsultFilters()" disabled title="적용된 모든 필터와 검색어를 초기화합니다 (ESC)">
-          ↺ 초기화
-        </button></div>
+        </button><button data-desk-reset="filter" type="button" class="btn-reset-filter" id="consultResetFilterBtn" onclick="resetConsultFilters()" disabled title="적용된 모든 필터와 검색어를 초기화합니다 (ESC)">필터 초기화</button></div>
       </div>
 
       <!-- 인기 해시태그 한 줄 꽉 채우기 + 더보기 접기/펼치기 바 -->
@@ -1749,9 +1794,7 @@ html:is(.dark,.theme-dark,.zalnet-dark,[data-theme=dark]) #consultFilters{--find
             ✕ 지우기
           </button>
         </div>
-        <button type="button" class="btn-reset-filter" id="manageResetFilterBtn" onclick="resetManageFilters()" disabled title="관리 탭 필터 초기화 (체크박스 선택 유지)">
-          ↺ 필터 초기화
-        </button>
+        <button data-desk-reset="filter" type="button" class="btn-reset-filter" id="manageResetFilterBtn" onclick="resetManageFilters()" disabled title="관리 탭 필터 초기화 (체크박스 선택 유지)">필터 초기화</button>
       </div>
       <div class="toolbar-right">
         <span style="font-size:0.84rem; color:var(--muted);" id="selectedCountLabel">선택 0개</span>
@@ -1839,16 +1882,7 @@ html:is(.dark,.theme-dark,.zalnet-dark,[data-theme=dark]) #consultFilters{--find
         <span class="tile-arrow">›</span>
       </button>
 
-      <button type="button" class="settings-tile danger-tile" onclick="resetDefaultData()">
-        <div class="tile-left">
-          <div class="tile-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></div>
-          <div>
-            <div class="tile-title">질문 데이터 초기화</div>
-            <div class="tile-sub">질문 비우기 (기본 제품 7종 유지)</div>
-          </div>
-        </div>
-        <span class="tile-arrow">›</span>
-      </button>
+      <div class="desk-reset-row"><span>질문 및 답변 · 기본 제품 7종 유지</span><button type="button" data-desk-reset="data" onclick="resetDefaultData()">데이터 초기화</button></div>
     </div>
   </section>
 </div>
@@ -1890,7 +1924,7 @@ html:is(.dark,.theme-dark,.zalnet-dark,[data-theme=dark]) #consultFilters{--find
     </div>
     <div class="modal-copy-meta" id="modalCopyMeta">
       <span>📋 현재 누적 복사 횟수: <strong id="modalCopyCountText">0회</strong></span>
-      <button type="button" class="btn btn-danger btn-sm" id="modalResetCopyBtn" onclick="resetEditingCopyCount()">↺ 복사 횟수 초기화</button>
+      <button data-desk-reset="data" title="복사 횟수 초기화" type="button" class="btn btn-danger btn-sm" id="modalResetCopyBtn" onclick="resetEditingCopyCount()">데이터 초기화</button>
     </div>
     <div class="modal-actions">
       <button class="btn btn-outline" onclick="closeModal()">취소</button>
@@ -2483,6 +2517,7 @@ html:is(.dark,.theme-dark,.zalnet-dark,[data-theme=dark]) #consultFilters{--find
  }
  if(actions){
   note.classList.add('download')
+  if(options.compact)note.style.maxWidth='min(100%,390px)'
   const detail=document.createElement('small')
   detail.textContent=options.detail
   detail.title=options.key
@@ -2509,7 +2544,7 @@ html:is(.dark,.theme-dark,.zalnet-dark,[data-theme=dark]) #consultFilters{--find
   timer=setTimeout(()=>{
    note.classList.add('out')
    timer=setTimeout(close,170)
- },actions?8500:Math.min(12000,Math.max(kind==='error'?5000:3200,msg.length*75)))}
+ },actions?(options.durationMs??8500):Math.min(12000,Math.max(kind==='error'?5000:3200,msg.length*75)))}
  note.onmouseenter=note.onfocusin=()=>{clearTimeout(timer);note.classList.remove('out')}
  note.onmouseleave=start
  note.onfocusout=()=>queueMicrotask(start)
@@ -3492,9 +3527,7 @@ html:is(.dark,.theme-dark,.zalnet-dark,[data-theme=dark]) #consultFilters{--find
                 🔍 전체 제품·카테고리에서 '${escapeHtml(keyword)}' 다시 검색
               </button>
             ` : ""}
-            <button type="button" class="btn btn-outline btn-sm" onclick="resetConsultFilters()">
-              ↺ 모든 필터 초기화
-            </button>
+            <button data-desk-reset="filter" title="모든 필터 초기화" type="button" class="btn btn-outline btn-sm" onclick="resetConsultFilters()">필터 초기화</button>
           </div>
         </div>
       `;
@@ -3995,7 +4028,7 @@ html:is(.dark,.theme-dark,.zalnet-dark,[data-theme=dark]) #consultFilters{--find
     openConfirmModal(
       "질문 데이터 비우기",
       "현재 등록된 모든 질문·답변과 문의 카테고리를 비우고, 제품 카테고리 목록과 색상은 기본 7종(전기요, 전기담요, 히팅패드, 풋워머, 메디컬, 가습기, 전동칫솔)으로 초기화할까요?",
-      "초기화 실행",
+      "데이터 초기화",
       () => {
         qaData = [];
         categoriesData = [];
